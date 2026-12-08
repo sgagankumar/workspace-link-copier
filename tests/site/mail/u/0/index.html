@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock Gmail: no header anchor</title><link rel="stylesheet" href="/styles/content.css"></head><body>
+<div role="main">inbox</div>
+<script src="/tests/harness/runner.js"></script>
+<script>
+  (async () => {
+    await __load(['/src/common.js', '/src/gmail.js']);
+    await __sleep(2000);
+    __expect('not floating before 5 s', !!document.getElementById('wlc-btn'), false);
+    await __sleep(4000);
+    const btn = document.getElementById('wlc-btn');
+    __expect('floating fallback after 5 s', btn && btn.classList.contains('wlc-floating') && getComputedStyle(btn).position, 'fixed');
+    __expect('disabled in inbox', btn && btn.getAttribute('aria-disabled'), 'true');
+    __expect('warning logged', __warns.some((w) => w.includes('[WLC]') && w.includes('floating')), true);
+    __finish();
+  })().catch(__fail);
+</script>
+</body></html>

@@ -29,6 +29,8 @@ Use the page's existing "Google Sans"/Roboto fonts; never load fonts or remote a
 Browsers (Chrome 111+ and Firefox 128+)
 The same src/ runs in both; never use chrome.* or browser.* APIs.
 manifest.json is the Chrome manifest and must stay free of Firefox-only keys (Chrome warns about unknown keys). Firefox keys (browser_specific_settings.gecko: id, strict_min_version, data_collection_permissions) are added by scripts/build.py, which writes dist/chrome and dist/firefox plus store zips.
+Tests
+python tests/run.py runs mock Gmail/Sheets pages (tests/site/) in headless Chrome and must report ALL PASSED before committing. Add a page or expectations for every behaviour change.
 Out of scope
 
 OAuth, Gmail/Drive APIs, sharing‑permission changes, Docs, Slides, popups, options pages, context menus.

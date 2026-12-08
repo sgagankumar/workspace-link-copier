@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock Gmail: thread</title><link rel="stylesheet" href="/styles/content.css"></head><body>
+<header id="gb" style="display:flex;align-items:center;height:64px">
+  <div style="flex:1">logo</div>
+  <div id="icons" style="display:flex;align-items:center">
+    <div aria-label="Status" style="width:40px;height:40px"></div>
+    <div id="supportWrap"><div><div aria-label="Support" role="button" style="width:40px;height:40px;color:rgb(68,71,70)"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M2 2h20v20H2z" fill="currentColor"/></svg></div></div></div>
+    <div aria-label="Settings" style="width:40px;height:40px"></div>
+  </div>
+</header>
+<div role="main" id="main">
+  <h2 data-legacy-thread-id="1a1ef9186ac5f665">Subject</h2>
+  <div data-message-id="#msg-f:1882215577553335909" data-legacy-message-id="1a1ef91a96617fff">newer (first in DOM)</div>
+  <div data-message-id="#msg-a:r-3495723440329498411" data-legacy-message-id="1a1ef91a96617ffe">oldest</div>
+</div>
+<script src="/tests/harness/runner.js"></script>
+<script>
+  const EXPECTED_LINK = 'https://mail.google.com/mail/#search/rfc822msgid%3A%3CCAAQkyhDrc3H4hkpEvVexvmrDkJ0aK1NApz7DDg18eLWczM723w%40mail.gmail.com%3E';
+  window.GLOBALS = []; GLOBALS[9] = '4bf02b0d33';
+  window.__fetched = [];
+  // "Show original" mock: entity-encoded, Message-ID split across chunks, decoy X-Original-Message-ID first.
+  window.fetch = async (url, opts) => {
+    __fetched.push(url + ' cred=' + (opts && opts.credentials));
+    const enc = new TextEncoder();
+    const chunks = ['<html>' + 'x'.repeat(5000) + '<pre>Received: by 10.0.0.1\nX-Original-Message-ID: &lt;wrong@example.com&gt;\nMessage-ID: &lt;CAAQkyhDrc3H4hkpEvVexvmrDkJ0aK1NApz7DD',
+                    'g18eLWczM723w@mail.gmail.com&gt;\nSubject: hi</pre>', 'TAIL-SHOULD-NOT-BE-READ'];
+    let i = 0;
+    return new Response(new ReadableStream({
+      pull(c) { if (i < chunks.length) c.enqueue(enc.encode(chunks[i++])); else c.close(); },
+      cancel() { window.__cancelled = true; }
+    }), { status: 200 });
+  };
+  (async () => {
+    await __load(['/src/common.js', '/src/gmail.js']);
+    await __sleep(1500);
+    const btn = document.getElementById('wlc-btn');
+    __expect('button placed before Support flex item', btn && btn.nextElementSibling && btn.nextElementSibling.id, 'supportWrap');
+    __expect('enabled with a thread open', btn.getAttribute('aria-disabled'), null);
+    __expect('copies neighbour colour', btn.style.getPropertyValue('--wlc-color'), 'rgb(68, 71, 70)');
+    __expect('40px button', btn.getBoundingClientRect().width, 40);
+    __expect('prefetch uses account prefix, ik and oldest message', __fetched[0], '/mail/u/1/?ik=4bf02b0d33&view=om&permmsgid=msg-a%3Ar-3495723440329498411 cred=include');
+    __expect('stream cancelled once Message-ID found', !!window.__cancelled, true);
+
+    btn.click(); await __sleep(300);
+    __expect('click copies rfc822msgid link', __clip.at(-1), EXPECTED_LINK);
+    __expect('success toast', __toast(), 'Link to email copied');
+    __expect('cached: no second fetch', __fetched.length, 1);
+
+    btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await __sleep(300);
+    __expect('Enter key copies', __clip.length, 2);
+
+    await __load(['/src/common.js', '/src/gmail.js']); await __sleep(600);
+    __expect('no duplicate button after re-injection', document.querySelectorAll('.wlc-btn').length, 1);
+
+    btn.remove(); document.body.appendChild(document.createElement('div')); await __sleep(600);
+    __expect('re-inserted after header re-render', document.getElementById('wlc-btn')?.nextElementSibling?.id, 'supportWrap');
+
+    document.getElementById('main').replaceChildren(); await __sleep(600);
+    __expect('disabled with no thread', btn.getAttribute('aria-disabled'), 'true');
+    btn.click(); await __sleep(100);
+    __expect('no-thread toast', __toast(), 'Open an email to copy its link');
+
+    const h2 = document.createElement('h2'); h2.setAttribute('data-legacy-thread-id', 'abc'); h2.textContent = 'S2';
+    document.getElementById('main').appendChild(h2); await __sleep(600);
+    __expect('enabled again with thread', btn.getAttribute('aria-disabled'), null);
+    btn.click(); await __sleep(200);
+    __expect('no-messages toast', __toast(), "Couldn't find the email's Message-ID");
+
+    window.fetch = async (url) => { __fetched.push(url); return new Response('<p>The message you requested does not exist</p>', { status: 200 }); };
+    const m = document.createElement('div'); m.setAttribute('data-message-id', '#msg-f:1'); m.setAttribute('data-legacy-message-id', '1');
+    document.getElementById('main').appendChild(m); await __sleep(600);
+    const n = __fetched.length;
+    btn.click(); await __sleep(300);
+    __expect('MSG_NOT_FOUND toast', __toast(), "Couldn't find the email's Message-ID");
+    __expect('click retries after failed prefetch', __fetched.length, n + 1);
+    __finish();
+  })().catch(__fail);
+</script>
+</body></html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock Sheets: flex alignment</title><link rel="stylesheet" href="/styles/content.css"></head><body style="margin:0">
+<!-- Items bottom-aligned with 56px wrappers: a naive button sits too low and too close. -->
+<div id="docs-chrome"><div id="docs-titlebar-container"><div id="bar" style="display:flex;align-items:flex-end;justify-content:flex-end;height:64px;padding-right:200px">
+  <div class="w" style="padding:0 8px 14px"><div id="docs-revisions-appbarbutton" role="button" aria-label="Last edit was seconds ago" style="width:40px;height:40px;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg></div></div>
+  <div class="w" style="padding:0 8px 14px"><div aria-label="Comments" style="width:40px;height:40px"></div></div>
+  <div class="w" style="padding:0 8px 14px"><div aria-label="Meet" style="width:40px;height:40px"></div></div>
+</div></div></div>
+<input id="t-name-box" value="A1">
+<script src="/tests/harness/runner.js"></script>
+<script>
+  (async () => {
+    await __load(['/src/common.js', '/src/sheets.js']);
+    await __sleep(2000);
+    const btn = document.getElementById('wlc-btn');
+    const cy = (r) => r.top + r.height / 2, cx = (r) => r.left + r.width / 2;
+    const anchorIcon = document.querySelector('#docs-revisions-appbarbutton svg').getBoundingClientRect();
+    const item = btn.nextElementSibling.getBoundingClientRect();
+    const next = btn.nextElementSibling.nextElementSibling.getBoundingClientRect();
+    const b = btn.getBoundingClientRect();
+    __expect('spacing matches neighbours', Math.abs((cx(item) - cx(b)) - (cx(next) - cx(item))) < 1, true);
+    __expect('vertically centred on clock icon', Math.abs(cy(anchorIcon) - cy(b)) < 1, true);
+    const before = btn.getAttribute('style');
+    document.body.appendChild(document.createElement('div')); await __sleep(800);
+    __expect('stable across ticks', btn.getAttribute('style'), before);
+    __finish();
+  })().catch(__fail);
+</script>
+</body></html>

@@ -276,8 +276,13 @@
   let toastEl = null;
   let toastTimer = 0;
 
-  /** Material snackbar, bottom-left. A new toast replaces the current one. */
-  function showToast(message) {
+  const TOAST_TONES = new Set(['danger', 'warning', 'success']);
+
+  /**
+   * Material snackbar, bottom-left. A new toast replaces the current one.
+   * `tone` ('danger' | 'warning' | 'success') tints it; omit it for the standard dark snackbar.
+   */
+  function showToast(message, { tone } = {}) {
     clearTimeout(toastTimer);
     if (toastEl) toastEl.remove();
 
@@ -285,7 +290,8 @@
     toast.id = 'wlc-toast';
     toast.className = 'wlc-toast';
     toast.setAttribute('role', 'status');
-    toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-live', tone === 'danger' || tone === 'warning' ? 'assertive' : 'polite');
+    if (TOAST_TONES.has(tone)) toast.dataset.tone = tone;
     toast.textContent = message;
     document.body.appendChild(toast);
     toastEl = toast;

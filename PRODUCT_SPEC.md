@@ -144,6 +144,26 @@ Insert immediately **before** the version‑history / "Last edit" (clock) contro
 
 Walk up single‑child wrappers as in 4.7 before inserting. Selectors in Google apps change; the fallback chain and console warnings are mandatory.
 
+### 5.5 Sharing-level hint on the toast (added v1.1)
+A link to a sheet nobody else can open is useless. We can't (and won't) change sharing, but at click time we read the sheet's access level from Google's own Share button and tint the success toast.
+- Source: `aria-label` of the first visible `[aria-label^="Share."]` element (fallback `#docs-titlebar-share-client-button`), with the leading `Share.` removed. Read **at click time**. No network request.
+- Verified labels (2026-12-08):
+  - `Share. Private only to me. `
+  - `Share. Anyone with the link. Anyone who has the link can access. No sign-in required.`
+- Classification, first match wins:
+
+| Level | Pattern | Toast |
+|---|---|---|
+| private | `/\bprivate\b\|only to me\|to only me/i` | red `#b3261e`, suffix "· Only you can open it" |
+| public | `/anyone with the link\|no sign-in required\|anyone on the internet\|public on the web/i` | green `#137333`, suffix "· Anyone with the link can open it" |
+| org | `/anyone (at\|in\|from\|within) .+ with the link\|organi[sz]ation\|\bdomain\b/i` | standard `#323232`, no suffix |
+| people | `/shared with\|specific people\|\bpeople\b\|restricted/i` | amber `#f29900` with `#202124` text, suffix "· Only people it's shared with can open it" |
+| unknown (no button, unrecognised or non-English label) | — | standard toast, no suffix; unrecognised labels log a one-time `[WLC]` warning |
+
+- The org and people wordings are **not verified yet**. Being wrong only means the standard toast.
+- Colour is never the only cue: the suffix states the access level. Red and amber toasts use `aria-live="assertive"`.
+- No action button and no change in duration: colour and text only (product decision).
+
 ## 6. Visual design — must look native to Google
 
 The button must be indistinguishable in style from Google's own header icon buttons (Material Design 3 "standard icon button").
@@ -178,7 +198,7 @@ No text label, no other icons anywhere in the UI.
 - Fade/slide in 150 ms, auto‑dismiss after 4 s; a new toast replaces the old one.
 - Messages:
   - Success Gmail: "Link to email copied"
-  - Success Sheets: "Link to C30:G30 copied" (use the actual range)
+  - Success Sheets: "Link to C30:G30 copied" (use the actual range), plus the sharing-level suffix and tint from §5.5
   - Errors: "Couldn't find the email's Message-ID", "Open an email to copy its link", "Couldn't copy to clipboard"
 
 ### 6.5 Fonts and CSS
@@ -259,6 +279,7 @@ workspace-link-copier/
 | Gmail: fetch non‑200, `MSG_NOT_FOUND`, or regex miss within 2 MB | Error toast; drop cache entry |
 | Sheets: Name Box missing/empty | Copy file+gid link without range; toast "Copied sheet link" |
 | Sheets: named range | Copy without range; toast as in 5.3 |
+| Sheets: Share button missing or label unrecognised | Standard toast, no access suffix; unrecognised label → one-time `[WLC]` warning |
 | Clipboard write fails | Fallback copy; if that fails, toast "Couldn't copy to clipboard" and `console.info` the link |
 | Anchor icon not found | Floating fallback button + console warning |
 
@@ -281,6 +302,7 @@ workspace-link-copier/
 12. Switch tabs → gid updates.
 13. Select a named range → copies without range + explanatory toast.
 14. Button sits left of the version‑history icon, same size/colour, tooltip "Copy link to this cell".
+14a. Private sheet → red toast "… · Only you can open it". Anyone-with-link sheet → green toast. Organisation-shared sheet → standard dark toast. Sheet shared with specific people → amber toast. Change sharing, close the dialog, click again → the colour follows without a reload.
 
 **General**
 15. Keyboard: Tab to the button, Enter/Space copies.

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock Sheets: sharing level</title><link rel="stylesheet" href="/styles/content.css"></head><body style="margin:0">
+<div id="docs-chrome"><div id="docs-titlebar-container"><div id="bar" style="display:flex;align-items:center;justify-content:flex-end;height:64px;padding-right:40px">
+  <div id="docs-revisions-appbarbutton" role="button" aria-label="Last edit was seconds ago" style="width:40px;height:40px"></div>
+  <div id="share" role="button" aria-label="Share. Private only to me. " style="width:96px;height:40px"><div id="scb-quick-actions-menu-button" aria-label="Quick sharing actions"></div></div>
+</div></div></div>
+<input id="t-name-box" value="C30:G30">
+<script src="/tests/harness/runner.js"></script>
+<script>
+  (async () => {
+    await __load(['/src/common.js', '/src/sheets.js']);
+    await __sleep(1200);
+    const btn = document.getElementById('wlc-btn');
+    const share = document.getElementById('share');
+    // [name, Share button aria-label, expected tone, expected background, expected toast text]
+    const cases = [
+      ['verified: private', 'Share. Private only to me. ', 'danger', 'rgb(179, 38, 30)', 'Link to C30:G30 copied · Only you can open it'],
+      ['verified: anyone with link', 'Share. Anyone with the link. Anyone who has the link can access. No sign-in required.', 'success', 'rgb(19, 115, 51)', 'Link to C30:G30 copied · Anyone with the link can open it'],
+      ['unverified: organisation', 'Share. Anyone at Acme with the link. Anyone in Acme who has the link can access.', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied'],
+      ['unverified: specific people', 'Share. Shared with 3 people. ', 'warning', 'rgb(242, 153, 0)', "Link to C30:G30 copied · Only people it's shared with can open it"],
+      ['unrecognised label', 'Share. Something new. ', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied'],
+    ];
+    for (const [name, label, tone, bg, text] of cases) {
+      share.setAttribute('aria-label', label);
+      btn.click(); await __sleep(150);
+      const t = __toastEl();
+      __expect(`${name}: tone`, t.dataset.tone, tone);
+      __expect(`${name}: colour`, getComputedStyle(t).backgroundColor, bg);
+      __expect(`${name}: text`, t.textContent, text);
+      __expect(`${name}: link unchanged`, __clip.at(-1), 'https://docs.google.com/spreadsheets/d/ACCESS/edit?gid=0#gid=0&range=C30:G30');
+    }
+    __expect('amber toast uses dark text', (() => { share.setAttribute('aria-label', 'Share. Shared with 3 people. '); btn.click(); return true; })(), true);
+    await __sleep(150);
+    __expect('amber text colour', getComputedStyle(__toastEl()).color, 'rgb(32, 33, 36)');
+    __expect('warning toast is assertive', __toastEl().getAttribute('aria-live'), 'assertive');
+    __expect('unrecognised label logged once', __warns.filter((w) => w.includes('Unrecognised sharing label')).length, 1);
+
+    document.getElementById('t-name-box').value = 'Budget_2026';
+    share.setAttribute('aria-label', 'Share. Private only to me. ');
+    btn.click(); await __sleep(150);
+    __expect('named range + private', __toast(), "Copied sheet link (named ranges aren't supported) · Only you can open it");
+
+    share.remove();
+    document.getElementById('t-name-box').value = 'B2';
+    btn.click(); await __sleep(150);
+    __expect('no Share button: standard toast', __toastEl().dataset.tone, undefined);
+    __expect('no Share button: text', __toast(), 'Link to B2 copied');
+    __finish();
+  })().catch(__fail);
+</script>
+</body></html>

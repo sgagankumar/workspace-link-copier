@@ -46,7 +46,16 @@ This writes `dist/chrome/` and `dist/firefox/` (unpacked) plus a zip of each, re
 ## Usage
 
 - **Gmail:** open a conversation and click the Share icon next to **?**. In the inbox list (no conversation open) the button is dimmed; clicking it tells you to open an email first.
-- **Sheets:** select a cell or range and click the Share icon next to the clock icon.
+- **Sheets:** select a cell or range and click the Share icon next to the clock icon. The confirmation also tells you who can open the sheet, so you notice before sending a link nobody else can open:
+
+  | Sheet access | Confirmation |
+  |---|---|
+  | Only you | 🔴 red, "… · Only you can open it" |
+  | Specific people | 🟠 amber, "… · Only people it's shared with can open it" |
+  | Your organisation | standard dark snackbar |
+  | Anyone with the link | 🟢 green, "… · Anyone with the link can open it" |
+
+  The access level is read from Google's own Share button when you click. The extension never changes sharing.
 - Keyboard: Tab to the button and press Enter or Space.
 
 ## Limitations
@@ -55,6 +64,7 @@ This writes `dist/chrome/` and `dist/firefox/` (unpacked) plus a zip of each, re
 - The Gmail link deliberately leaves out `/u/N/`, so it opens in the recipient's default signed-in account.
 - Gmail picks the oldest message *rendered on the page*. Gmail sometimes doesn't render every message of a long thread; the oldest one it shows is used.
 - Sheets **named ranges** aren't supported: the link points at the tab without a range, and the toast says so.
+- The Sheets sharing hint reads English labels. In other languages, or if Google changes the wording, you get the standard dark toast, never a wrong colour.
 - The extension finds its place in Google's UI with CSS selectors. Google changes its UI from time to time, so selectors may need updating. If the neighbouring icon can't be found, the button floats in the top-right corner and a `[WLC]` warning is logged in the console.
 
 ## How it works
@@ -75,6 +85,7 @@ styles/content.css   all wlc- styles
 icons/               icon.svg (source) and the PNG sizes
 docs/                project website (GitHub Pages) incl. the hosted privacy policy
 store/               store images, logo files and listing.md for Chrome Web Store + AMO (store/src = HTML templates)
+tests/run.py                   mock Gmail/Sheets pages run in headless Chrome: python tests/run.py
 scripts/build.py               builds dist/ packages + zips for Chrome and Firefox (Python 3, no dependencies)
 scripts/make-icons.ps1         dev-only: renders the extension PNG icons (PowerShell + System.Drawing)
 scripts/make-store-assets.ps1  dev-only: renders store/ images and the site's social preview (headless Chrome)

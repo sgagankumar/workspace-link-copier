@@ -48,6 +48,7 @@ Skip right-click → View more cell actions → Get link to this cell.
 • Works for single cells, ranges, whole columns and whole rows
 • Opens the right file and tab with your selection highlighted
 • Same link format as Sheets' own "Get link to this cell"
+• Shows who can open the sheet: red if only you, amber if only specific people, green if anyone with the link, so you notice before sending a link nobody else can open
 
 PRIVATE BY DESIGN
 • No permissions requested

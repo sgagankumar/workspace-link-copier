@@ -144,6 +144,20 @@
   transform: none;
 }
 
+/* Sheets sharing-level tints (text always states the access too, so colour is never the only cue). */
+.wlc-toast[data-tone="danger"] {
+  background: #b3261e; /* only you can open it — white text 6.5:1 */
+}
+
+.wlc-toast[data-tone="warning"] {
+  background: #f29900; /* only specific people can open it — dark text 7.6:1 */
+  color: #202124;
+}
+
+.wlc-toast[data-tone="success"] {
+  background: #137333; /* anyone with the link can open it — white text 5.9:1 */
+}
+
 @media (max-width: 360px) {
   .wlc-toast {
     min-width: 0;

@@ -41,6 +41,49 @@
     return { kind: 'named', range: null };
   }
 
+  /*
+   * Sharing level, read from the aria-label of Google's own Share button at click time.
+   * Verified labels (2026-12-08):
+   *   "Share. Private only to me. "
+   *   "Share. Anyone with the link. Anyone who has the link can access. No sign-in required."
+   * Organisation / specific-people wordings are not verified yet. Anything unrecognised is
+   * 'unknown' and gets the standard toast, so a wrong guess never shows a wrong colour.
+   * Order matters: the first matching pattern wins.
+   */
+  const ACCESS_PATTERNS = [
+    ['private', /\bprivate\b|only to me|to only me/i],
+    ['public', /anyone with the link|no sign-in required|anyone on the internet|public on the web/i],
+    ['org', /anyone (?:at|in|from|within) .+ with the link|organi[sz]ation|\bdomain\b/i],
+    ['people', /shared with|specific people|\bpeople\b|restricted/i],
+  ];
+
+  const ACCESS_TOAST = {
+    private: { tone: 'danger', note: 'Only you can open it' },
+    people: { tone: 'warning', note: "Only people it's shared with can open it" },
+    org: null, // the usual case: standard toast, no extra text
+    public: { tone: 'success', note: 'Anyone with the link can open it' },
+    unknown: null,
+  };
+
+  function shareButtonLabel() {
+    const button =
+      W.queryVisible('[aria-label^="Share."]') || document.querySelector('#docs-titlebar-share-client-button');
+    return button ? (button.getAttribute('aria-label') || '').replace(/^Share\.\s*/, '').trim() : '';
+  }
+
+  function readAccess() {
+    const label = shareButtonLabel();
+    if (!label) return 'unknown';
+    for (const [level, pattern] of ACCESS_PATTERNS) {
+      if (pattern.test(label)) {
+        W.logger.debug('Sharing label', JSON.stringify(label), '→', level);
+        return level;
+      }
+    }
+    W.logger.warnOnce(`sheets-access:${label}`, 'Unrecognised sharing label (please report it):', JSON.stringify(label));
+    return 'unknown';
+  }
+
   function buildLink(fileId, gid, range) {
     let link = `https://docs.google.com/spreadsheets/d/${fileId}/edit?gid=${gid}#gid=${gid}`;
     if (range) link += `&range=${encodeURIComponent(range).replace(/%3A/gi, ':')}`;
@@ -62,9 +105,14 @@
       return;
     }
 
-    if (selection.kind === 'a1') W.showToast(`Link to ${selection.range} copied`);
-    else if (selection.kind === 'named') W.showToast(MSG_NAMED_RANGE);
-    else W.showToast(MSG_SHEET_ONLY);
+    let message;
+    if (selection.kind === 'a1') message = `Link to ${selection.range} copied`;
+    else if (selection.kind === 'named') message = MSG_NAMED_RANGE;
+    else message = MSG_SHEET_ONLY;
+
+    const access = ACCESS_TOAST[readAccess()];
+    if (access) W.showToast(`${message} · ${access.note}`, { tone: access.tone });
+    else W.showToast(message);
   }
 
   const button = W.createShareButton({ tooltip: TOOLTIP, onActivate });

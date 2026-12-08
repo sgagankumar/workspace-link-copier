@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock Sheets: links</title><link rel="stylesheet" href="/styles/content.css"></head><body>
+<div id="docs-chrome"><div id="docs-titlebar-container"><div id="bar" style="display:flex;align-items:center">
+  <div id="docs-revisions-appbarbutton" role="button" aria-label="Last edit was seconds ago" style="width:40px;height:40px;color:rgb(68,71,70)"></div>
+  <div aria-label="Share. Anyone at Acme with the link. " style="width:96px;height:40px"></div>
+</div></div></div>
+<input id="t-name-box" value="C30:G30">
+<script>var gid = 'page-global';</script>
+<script src="/tests/harness/runner.js"></script>
+<script>
+  const BASE = 'https://docs.google.com/spreadsheets/d/1AbC_dEf-123/edit?gid=5#gid=5';
+  (async () => {
+    await __load(['/src/common.js', '/src/sheets.js']);
+    await __sleep(1200);
+    const btn = document.getElementById('wlc-btn');
+    __expect('placed before version history', btn && btn.nextElementSibling && btn.nextElementSibling.id, 'docs-revisions-appbarbutton');
+    __expect("page's global gid untouched", gid, 'page-global');
+    const nb = document.getElementById('t-name-box');
+    const cases = [
+      ['C30:G30', BASE + '&range=C30:G30', 'Link to C30:G30 copied'],
+      ['d31', BASE + '&range=D31', 'Link to D31 copied'],
+      ['$A$1:$B$2', BASE + '&range=A1:B2', 'Link to A1:B2 copied'],
+      ['A:C', BASE + '&range=A:C', 'Link to A:C copied'],
+      ['3:7', BASE + '&range=3:7', 'Link to 3:7 copied'],
+      ['Budget_2026', BASE, "Copied sheet link (named ranges aren't supported)"],
+      ['', BASE, 'Copied sheet link'],
+    ];
+    for (const [value, link, toast] of cases) {
+      nb.value = value; btn.click(); await __sleep(150);
+      __expect(`name box "${value}" link`, __clip.at(-1), link);
+      __expect(`name box "${value}" toast`, __toast(), toast);
+    }
+    location.hash = '#gid=777'; nb.value = 'B2'; await __sleep(50);
+    btn.click(); await __sleep(150);
+    __expect('gid follows tab switch (hash wins over ?gid=)', __clip.at(-1), 'https://docs.google.com/spreadsheets/d/1AbC_dEf-123/edit?gid=777#gid=777&range=B2');
+    btn.dispatchEvent(new MouseEvent('mouseenter')); await __sleep(700);
+    __expect('tooltip', document.querySelector('.wlc-tooltip.wlc-visible')?.textContent, 'Copy link to this cell');
+    __finish();
+  })().catch(__fail);
+</script>
+</body></html>

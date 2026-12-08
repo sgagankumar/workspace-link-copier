@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock Sheets: inline layout</title><link rel="stylesheet" href="/styles/content.css">
+<style>
+  body { margin: 0; font: 14px Arial; }
+  .gib { position: relative; display: inline-block; }
+  .btn { width: 40px; height: 40px; }
+  .docs-icon { display: inline-block; width: 24px; height: 24px; margin: 8px; background: #444; }
+</style></head><body>
+<!-- Reproduces the real Sheets bug: the clock sits in an inline, vertically centred container,
+     so a 40px inline button used to make it taller and push the clock up. -->
+<div id="docs-chrome"><div id="docs-titlebar-container">
+  <div id="bar" style="display:flex;align-items:center;justify-content:flex-end;height:64px;padding-right:200px">
+    <div class="buttons" style="white-space:nowrap;margin-right:6px">
+      <div style="display:none">hidden sibling</div>
+      <div class="gib" id="docs-revisions-appbarbutton" role="button" aria-label="Last edit was seconds ago"><div class="gib btn"><div class="docs-icon"></div></div></div>
+    </div>
+    <div class="gib" role="button" aria-label="Show all comments" style="margin:0 5px"><div class="gib btn" style="vertical-align:top"><div class="docs-icon"></div></div></div>
+    <div class="gib" role="button" aria-label="Meet" style="margin:0 5px"><div class="gib btn" style="vertical-align:top"><div class="docs-icon"></div></div></div>
+  </div>
+</div></div>
+<input id="t-name-box" value="A1">
+<script src="/tests/harness/runner.js"></script>
+<script>
+  (async () => {
+    const icon = (sel) => document.querySelector(sel + ' .docs-icon').getBoundingClientRect();
+    const cy = (r) => r.top + r.height / 2, cx = (r) => r.left + r.width / 2;
+    const clockBefore = icon('#docs-revisions-appbarbutton');
+    await __load(['/src/common.js', '/src/sheets.js']);
+    await __sleep(2000);
+    const btn = document.getElementById('wlc-btn');
+    const clockAfter = icon('#docs-revisions-appbarbutton');
+    const comments = icon('[aria-label="Show all comments"]');
+    const b = btn.getBoundingClientRect();
+    __expect('inserted inside the inline container', btn.parentElement.className, 'buttons');
+    __expect("Google's clock icon did not move", cy(clockAfter) - cy(clockBefore), 0);
+    __expect('centred on clock icon (within 0.5px)', Math.abs(cy(b) - cy(clockAfter)) <= 0.5, true);
+    __expect('spacing matches clock-to-comments', Math.abs((cx(clockAfter) - cx(b)) - (cx(comments) - cx(clockAfter))) < 1, true);
+    __expect('no shift warning', __warns.some((w) => w.includes('moved')), false);
+    __finish();
+  })().catch(__fail);
+</script>
+</body></html>
