@@ -46,7 +46,8 @@
    * Verified labels (2026-12-08):
    *   "Share. Private only to me. "
    *   "Share. Anyone with the link. Anyone who has the link can access. No sign-in required."
-   * Organisation / specific-people wordings are not verified yet. Anything unrecognised is
+   *   "Share. Organisation Name. Anyone in this group with the link can open"   (organisation)
+   * Specific-people: confirmed working by hand (2026-12-09), exact label not recorded. Anything unrecognised is
    * 'unknown' and gets the standard toast, so a wrong guess never shows a wrong colour.
    * Order matters: the first matching pattern wins.
    */
@@ -57,16 +58,29 @@
     ['people', /shared with|specific people|\bpeople\b|restricted/i],
   ];
 
-  // Organisation name inside an org label, e.g. "Anyone at Acme with the link" → "Acme" (unverified wording).
-  const ORG_NAME_RE = /anyone (?:at|in|from|within) (.+?) (?:with|who has) the link/i;
+  /*
+   * Organisation name inside an org label, tried in order:
+   * 1. Name as the leading sentence (verified 2026-12-08):
+   *      "Organisation Name. Anyone in this group with the link can open"
+   *    Greedy up to the last ". " before the access sentence, so "Acme Pvt. Ltd. Anyone…" keeps "Acme Pvt. Ltd".
+   * 2. Name inline (unverified): "Anyone at Acme with the link…"
+   */
+  const ORG_NAME_RES = [
+    /^(.+)\.\s+anyone (?:at|in|from|within) (?:this|the|your) (?:group|organi[sz]ation|domain|company)\b/i,
+    /anyone (?:at|in|from|within) (.+?) (?:with|who has) the link/i,
+  ];
   const GENERIC_ORG_RE = /^(?:your|the|this) (?:organi[sz]ation|domain|group|company)$/i;
   const ORG_NAME_MAX = 40;
 
   /** "Acme" from an org label, or null if absent or generic. Never throws; text is shown via textContent. */
   function orgNameFrom(label) {
-    const name = (ORG_NAME_RE.exec(label)?.[1] || '').trim();
-    if (!name || GENERIC_ORG_RE.test(name)) return null;
-    return name.length > ORG_NAME_MAX ? `${name.slice(0, ORG_NAME_MAX - 1).trimEnd()}…` : name;
+    for (const re of ORG_NAME_RES) {
+      const name = (re.exec(label)?.[1] || '').trim();
+      if (name && !GENERIC_ORG_RE.test(name)) {
+        return name.length > ORG_NAME_MAX ? `${name.slice(0, ORG_NAME_MAX - 1).trimEnd()}…` : name;
+      }
+    }
+    return null;
   }
 
   /** Tone and suffix for each level. `org` keeps the standard colour but names the organisation. */

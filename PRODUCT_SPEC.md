@@ -150,17 +150,18 @@ A link to a sheet nobody else can open is useless. We can't (and won't) change s
 - Verified labels (2026-12-08):
   - `Share. Private only to me. `
   - `Share. Anyone with the link. Anyone who has the link can access. No sign-in required.`
+  - `Share. Organisation Name. Anyone in this group with the link can open` (organisation: the name is the first sentence)
 - Classification, first match wins:
 
 | Level | Pattern | Toast |
 |---|---|---|
 | private | `/\bprivate\b\|only to me\|to only me/i` | red `#b3261e`, suffix "· Only you can open it" |
 | public | `/anyone with the link\|no sign-in required\|anyone on the internet\|public on the web/i` | green `#137333`, suffix "· Anyone with the link can open it" |
-| org | `/anyone (at\|in\|from\|within) .+? (with\|who has) the link\|organi[sz]ation\|\bdomain\b/i` | standard `#323232`, suffix "· Anyone at *Org* with the link can open it" (name from `/anyone (at\|in\|from\|within) (.+?) (with\|who has) the link/i`, max 40 chars). If there's no name, or a generic one like "your organization": "· Anyone in your organisation with the link can open it", plus a one-time `[WLC]` warning with the label. |
+| org | `/anyone (at\|in\|from\|within) .+? (with\|who has) the link\|organi[sz]ation\|\bdomain\b/i` | standard `#323232`, suffix "· Anyone at *Org* with the link can open it" (name taken from the leading sentence, `/^(.+)\.\s+anyone (at\|in\|from\|within) (this\|the\|your) (group\|organi[sz]ation\|domain\|company)\b/i` (verified); else from the inline form `/anyone (at\|in\|from\|within) (.+?) (with\|who has) the link/i`; max 40 chars). If there's no name, or a generic one like "your organization": "· Anyone in your organisation with the link can open it", plus a one-time `[WLC]` warning with the label. |
 | people | `/shared with\|specific people\|\bpeople\b\|restricted/i` | amber `#f29900` with `#202124` text, suffix "· Only people it's shared with can open it" |
 | unknown (no button, unrecognised or non-English label) | — | standard toast, no suffix; unrecognised labels log a one-time `[WLC]` warning |
 
-- The org and people wordings are **not verified yet**. Being wrong only means the standard toast.
+- All four states were checked by hand on real sheets (2026-12-09). The exact specific-people label text is not recorded; if Google changes any wording, the worst case is the standard toast.
 - Colour is never the only cue: the suffix states the access level. Red and amber toasts use `aria-live="assertive"`.
 - No action button and no change in duration: colour and text only (product decision).
 

@@ -16,6 +16,8 @@
     const cases = [
       ['verified: private', 'Share. Private only to me. ', 'danger', 'rgb(179, 38, 30)', 'Link to C30:G30 copied · Only you can open it'],
       ['verified: anyone with link', 'Share. Anyone with the link. Anyone who has the link can access. No sign-in required.', 'success', 'rgb(19, 115, 51)', 'Link to C30:G30 copied · Anyone with the link can open it'],
+      ['verified: organisation (name first)', 'Share. Organisation Name. Anyone in this group with the link can open', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone at Organisation Name with the link can open it'],
+      ['organisation name containing periods', 'Share. Acme Pvt. Ltd. Anyone in this group with the link can open', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone at Acme Pvt. Ltd with the link can open it'],
       ['unverified: organisation (at)', 'Share. Anyone at Acme with the link. Anyone in Acme who has the link can access.', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone at Acme with the link can open it'],
       ['unverified: organisation (in, who has)', 'Share. Anyone in Acme Corp Pvt Ltd who has the link can view. ', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone at Acme Corp Pvt Ltd with the link can open it'],
       ['organisation, generic name', 'Share. Anyone in your organization with the link. ', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone in your organisation with the link can open it'],
