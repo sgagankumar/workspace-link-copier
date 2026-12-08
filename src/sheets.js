@@ -53,17 +53,42 @@
   const ACCESS_PATTERNS = [
     ['private', /\bprivate\b|only to me|to only me/i],
     ['public', /anyone with the link|no sign-in required|anyone on the internet|public on the web/i],
-    ['org', /anyone (?:at|in|from|within) .+ with the link|organi[sz]ation|\bdomain\b/i],
+    ['org', /anyone (?:at|in|from|within) .+? (?:with|who has) the link|organi[sz]ation|\bdomain\b/i],
     ['people', /shared with|specific people|\bpeople\b|restricted/i],
   ];
 
-  const ACCESS_TOAST = {
-    private: { tone: 'danger', note: 'Only you can open it' },
-    people: { tone: 'warning', note: "Only people it's shared with can open it" },
-    org: null, // the usual case: standard toast, no extra text
-    public: { tone: 'success', note: 'Anyone with the link can open it' },
-    unknown: null,
-  };
+  // Organisation name inside an org label, e.g. "Anyone at Acme with the link" → "Acme" (unverified wording).
+  const ORG_NAME_RE = /anyone (?:at|in|from|within) (.+?) (?:with|who has) the link/i;
+  const GENERIC_ORG_RE = /^(?:your|the|this) (?:organi[sz]ation|domain|group|company)$/i;
+  const ORG_NAME_MAX = 40;
+
+  /** "Acme" from an org label, or null if absent or generic. Never throws; text is shown via textContent. */
+  function orgNameFrom(label) {
+    const name = (ORG_NAME_RE.exec(label)?.[1] || '').trim();
+    if (!name || GENERIC_ORG_RE.test(name)) return null;
+    return name.length > ORG_NAME_MAX ? `${name.slice(0, ORG_NAME_MAX - 1).trimEnd()}…` : name;
+  }
+
+  /** Tone and suffix for each level. `org` keeps the standard colour but names the organisation. */
+  function accessToast({ level, orgName }) {
+    switch (level) {
+      case 'private':
+        return { tone: 'danger', note: 'Only you can open it' };
+      case 'people':
+        return { tone: 'warning', note: "Only people it's shared with can open it" };
+      case 'public':
+        return { tone: 'success', note: 'Anyone with the link can open it' };
+      case 'org':
+        return {
+          tone: undefined,
+          note: orgName
+            ? `Anyone at ${orgName} with the link can open it`
+            : 'Anyone in your organisation with the link can open it',
+        };
+      default:
+        return null; // unknown: standard toast, no suffix
+    }
+  }
 
   function shareButtonLabel() {
     const button =
@@ -71,17 +96,22 @@
     return button ? (button.getAttribute('aria-label') || '').replace(/^Share\.\s*/, '').trim() : '';
   }
 
+  /** { level: 'private'|'people'|'org'|'public'|'unknown', orgName: string|null } */
   function readAccess() {
     const label = shareButtonLabel();
-    if (!label) return 'unknown';
+    if (!label) return { level: 'unknown', orgName: null };
     for (const [level, pattern] of ACCESS_PATTERNS) {
       if (pattern.test(label)) {
-        W.logger.debug('Sharing label', JSON.stringify(label), '→', level);
-        return level;
+        const orgName = level === 'org' ? orgNameFrom(label) : null;
+        W.logger.debug('Sharing label', JSON.stringify(label), '→', level, orgName ?? '');
+        if (level === 'org' && !orgName) {
+          W.logger.warnOnce(`sheets-org:${label}`, 'Organisation name not found in sharing label (please report it):', JSON.stringify(label));
+        }
+        return { level, orgName };
       }
     }
     W.logger.warnOnce(`sheets-access:${label}`, 'Unrecognised sharing label (please report it):', JSON.stringify(label));
-    return 'unknown';
+    return { level: 'unknown', orgName: null };
   }
 
   function buildLink(fileId, gid, range) {
@@ -110,7 +140,7 @@
     else if (selection.kind === 'named') message = MSG_NAMED_RANGE;
     else message = MSG_SHEET_ONLY;
 
-    const access = ACCESS_TOAST[readAccess()];
+    const access = accessToast(readAccess());
     if (access) W.showToast(`${message} · ${access.note}`, { tone: access.tone });
     else W.showToast(message);
   }

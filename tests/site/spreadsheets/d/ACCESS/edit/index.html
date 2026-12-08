@@ -16,7 +16,11 @@
     const cases = [
       ['verified: private', 'Share. Private only to me. ', 'danger', 'rgb(179, 38, 30)', 'Link to C30:G30 copied · Only you can open it'],
       ['verified: anyone with link', 'Share. Anyone with the link. Anyone who has the link can access. No sign-in required.', 'success', 'rgb(19, 115, 51)', 'Link to C30:G30 copied · Anyone with the link can open it'],
-      ['unverified: organisation', 'Share. Anyone at Acme with the link. Anyone in Acme who has the link can access.', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied'],
+      ['unverified: organisation (at)', 'Share. Anyone at Acme with the link. Anyone in Acme who has the link can access.', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone at Acme with the link can open it'],
+      ['unverified: organisation (in, who has)', 'Share. Anyone in Acme Corp Pvt Ltd who has the link can view. ', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone at Acme Corp Pvt Ltd with the link can open it'],
+      ['organisation, generic name', 'Share. Anyone in your organization with the link. ', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone in your organisation with the link can open it'],
+      ['organisation, no name in label', 'Share. Shared with your organization. ', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone in your organisation with the link can open it'],
+      ['organisation, very long name', 'Share. Anyone at The Extremely Long Organisation Name Holdings International with the link. ', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied · Anyone at The Extremely Long Organisation Name Ho… with the link can open it'],
       ['unverified: specific people', 'Share. Shared with 3 people. ', 'warning', 'rgb(242, 153, 0)', "Link to C30:G30 copied · Only people it's shared with can open it"],
       ['unrecognised label', 'Share. Something new. ', undefined, 'rgb(50, 50, 50)', 'Link to C30:G30 copied'],
     ];
@@ -34,6 +38,7 @@
     __expect('amber text colour', getComputedStyle(__toastEl()).color, 'rgb(32, 33, 36)');
     __expect('warning toast is assertive', __toastEl().getAttribute('aria-live'), 'assertive');
     __expect('unrecognised label logged once', __warns.filter((w) => w.includes('Unrecognised sharing label')).length, 1);
+    __expect('missing org name logged', __warns.some((w) => w.includes('Organisation name not found')), true);
 
     document.getElementById('t-name-box').value = 'Budget_2026';
     share.setAttribute('aria-label', 'Share. Private only to me. ');

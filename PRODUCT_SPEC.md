@@ -156,7 +156,7 @@ A link to a sheet nobody else can open is useless. We can't (and won't) change s
 |---|---|---|
 | private | `/\bprivate\b\|only to me\|to only me/i` | red `#b3261e`, suffix "· Only you can open it" |
 | public | `/anyone with the link\|no sign-in required\|anyone on the internet\|public on the web/i` | green `#137333`, suffix "· Anyone with the link can open it" |
-| org | `/anyone (at\|in\|from\|within) .+ with the link\|organi[sz]ation\|\bdomain\b/i` | standard `#323232`, no suffix |
+| org | `/anyone (at\|in\|from\|within) .+? (with\|who has) the link\|organi[sz]ation\|\bdomain\b/i` | standard `#323232`, suffix "· Anyone at *Org* with the link can open it" (name from `/anyone (at\|in\|from\|within) (.+?) (with\|who has) the link/i`, max 40 chars). If there's no name, or a generic one like "your organization": "· Anyone in your organisation with the link can open it", plus a one-time `[WLC]` warning with the label. |
 | people | `/shared with\|specific people\|\bpeople\b\|restricted/i` | amber `#f29900` with `#202124` text, suffix "· Only people it's shared with can open it" |
 | unknown (no button, unrecognised or non-English label) | — | standard toast, no suffix; unrecognised labels log a one-time `[WLC]` warning |
 

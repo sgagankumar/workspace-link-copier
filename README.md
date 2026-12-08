@@ -52,7 +52,7 @@ This writes `dist/chrome/` and `dist/firefox/` (unpacked) plus a zip of each, re
   |---|---|
   | Only you | 🔴 red, "… · Only you can open it" |
   | Specific people | 🟠 amber, "… · Only people it's shared with can open it" |
-  | Your organisation | standard dark snackbar |
+  | Your organisation | standard dark, "… · Anyone at *Your Org* with the link can open it" |
   | Anyone with the link | 🟢 green, "… · Anyone with the link can open it" |
 
   The access level is read from Google's own Share button when you click. The extension never changes sharing.
