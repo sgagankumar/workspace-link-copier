@@ -14,11 +14,11 @@ Workspace Link Copier runs entirely inside your browser.
 
 In Gmail, to find an email's Message-ID, the extension asks `mail.google.com` for that email's "Show original" page, the same page Gmail shows you under ⋮ → Show original. The request goes from your browser to Gmail using your existing Gmail session, exactly as if you had opened that page yourself. The extension stops reading the page as soon as it finds the `Message-ID` header, and the content is never stored or sent anywhere else.
 
-In Google Sheets the extension makes no network requests at all. It reads the file address and the selected cell from the page.
+In Google Sheets and Google Docs the extension makes no network requests at all. It reads the file address, the selected cell (Sheets) and the file's sharing level as shown on Google's Share button from the page.
 
 **Permissions**
 
-The extension requests **no browser permissions**: no tabs, storage, cookies, history or anything similar. Its only access is to run on `https://mail.google.com/*` and `https://docs.google.com/spreadsheets/*`, to add its button there. Firefox lists this as access to your data on those two sites. It does not use OAuth, the Gmail API or the Drive API, and it never changes sharing settings on your files.
+The extension requests **no browser permissions**: no tabs, storage, cookies, history or anything similar. Its only access is to run on `https://mail.google.com/*`, `https://docs.google.com/spreadsheets/*` and `https://docs.google.com/document/*`, to add its button there. Firefox lists this as access to your data on those sites. It does not use OAuth, the Gmail API or the Drive API, and it never changes sharing settings on your files.
 
 **Clipboard**
 

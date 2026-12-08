@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Mock Docs</title><link rel="stylesheet" href="/styles/content.css"></head><body style="margin:0">
+<div id="docs-chrome"><div id="docs-titlebar-container"><div id="bar" style="display:flex;align-items:center;justify-content:flex-end;height:64px;padding-right:40px">
+  <div id="docs-revisions-appbarbutton" role="button" aria-label="Last edit was seconds ago" style="width:40px;height:40px;color:rgb(68,71,70)"></div>
+  <div aria-label="Comments" role="button" style="width:40px;height:40px;margin-left:10px"></div>
+  <div id="share" role="button" aria-label="Share. Private only to me. " style="width:96px;height:40px"></div>
+</div></div></div>
+<div class="kix-appview-editor">document body</div>
+<script src="/tests/harness/runner.js"></script>
+<script>
+  const BASE = 'https://docs.google.com/document/d/DOC1-aB_c/edit';
+  const setSearch = (search) => history.replaceState(null, '', location.pathname + search);
+  (async () => {
+    await __load(['/src/common.js', '/src/docs.js']);
+    await __sleep(1200);
+    const btn = document.getElementById('wlc-btn');
+    const share = document.getElementById('share');
+    __expect('placed before version history', btn && btn.nextElementSibling && btn.nextElementSibling.id, 'docs-revisions-appbarbutton');
+    __expect('copies neighbour colour', btn.style.getPropertyValue('--wlc-color'), 'rgb(68, 71, 70)');
+
+    // Started at ?tab=t.k3x9p2 (a second tab)
+    btn.click(); await __sleep(150);
+    __expect('tab link', __clip.at(-1), BASE + '?tab=t.k3x9p2');
+    __expect('tab toast + private warning', __toast(), 'Link to this tab copied · Only you can open it');
+    __expect('private tone', __toastEl().dataset.tone, 'danger');
+
+    setSearch('?tab=t.0');
+    share.setAttribute('aria-label', 'Share. Organisation Name. Anyone in this group with the link can open');
+    btn.click(); await __sleep(150);
+    __expect('first tab: link keeps t.0', __clip.at(-1), BASE + '?tab=t.0');
+    __expect('first tab: document wording + org name', __toast(), 'Link to document copied · Anyone at Organisation Name with the link can open it');
+    __expect('org tone is standard', __toastEl().dataset.tone, undefined);
+
+    setSearch('');
+    share.setAttribute('aria-label', 'Share. Anyone with the link. Anyone who has the link can access. No sign-in required.');
+    btn.click(); await __sleep(150);
+    __expect('no tab: plain document link', __clip.at(-1), BASE);
+    __expect('public toast', __toast(), 'Link to document copied · Anyone with the link can open it');
+    __expect('public tone', __toastEl().dataset.tone, 'success');
+
+    setSearch('?tab=javascript:alert(1)');
+    btn.click(); await __sleep(150);
+    __expect('invalid tab value ignored', __clip.at(-1), BASE);
+
+    setSearch('?tab=t.second&usp=sharing');
+    btn.click(); await __sleep(150);
+    __expect('other query params dropped', __clip.at(-1), BASE + '?tab=t.second');
+
+    btn.dispatchEvent(new MouseEvent('mouseenter')); await __sleep(700);
+    __expect('tooltip', document.querySelector('.wlc-tooltip.wlc-visible')?.textContent, 'Copy link to this document');
+
+    history.replaceState(null, '', '/tests/site/document/u/0/');
+    document.body.appendChild(document.createElement('div')); await __sleep(600);
+    __expect('removed on a non-editor page (Docs home)', document.getElementById('wlc-btn'), null);
+    __finish();
+  })().catch(__fail);
+</script>
+</body></html>

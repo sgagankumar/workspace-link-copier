@@ -8,10 +8,12 @@ Sharing a link to one exact email in Gmail, or one exact cell in Google Sheets, 
 
 What we are building
 
-A Manifest V3 Chrome extension named Workspace Link Copier ("Copy Email & Cell Links for Gmail™ and Sheets™"):
+A Manifest V3 Chrome extension named Workspace Link Copier ("Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™"):
 
 Gmail: a Share icon button left of the "?" Support icon. Copies https://mail.google.com/mail/#search/rfc822msgid%3A<encoded Message-ID> for the first (oldest) message in the open thread.
 Sheets: a Share icon button left of the version‑history ("Last edit") icon. Copies https://docs.google.com/spreadsheets/d/<id>/edit?gid=<gid>#gid=<gid>&range=<A1 range> for the current selection.
+Docs: the same button, left of the version‑history icon. Copies https://docs.google.com/document/d/<id>/edit?tab=<tab id> for the open document and tab.
+Sheets and Docs share placement, the sharing-level toast and editor detection via W.editors in src/common.js; keep app-specific logic in sheets.js / docs.js.
 How (non‑negotiable rules)
 Plain JavaScript, no frameworks, no bundler, no npm runtime dependencies. Must load via "Load unpacked".
 Content scripts run with "world": "MAIN". No permissions, no background worker, no popup.
@@ -30,10 +32,10 @@ Browsers (Chrome 111+ and Firefox 128+)
 The same src/ runs in both; never use chrome.* or browser.* APIs.
 manifest.json is the Chrome manifest and must stay free of Firefox-only keys (Chrome warns about unknown keys). Firefox keys (browser_specific_settings.gecko: id, strict_min_version, data_collection_permissions) are added by scripts/build.py, which writes dist/chrome and dist/firefox plus store zips.
 Tests
-python tests/run.py runs mock Gmail/Sheets pages (tests/site/) in headless Chrome and must report ALL PASSED before committing. Add a page or expectations for every behaviour change.
+python tests/run.py runs mock Gmail/Sheets/Docs pages (tests/site/) in headless Chrome and must report ALL PASSED before committing. Add a page or expectations for every behaviour change.
 Out of scope
 
-OAuth, Gmail/Drive APIs, sharing‑permission changes, Docs, Slides, popups, options pages, context menus.
+OAuth, Gmail/Drive APIs, sharing‑permission changes, Slides, popups, options pages, context menus.
 
 Done when
 

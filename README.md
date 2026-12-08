@@ -2,18 +2,19 @@
 
 # Workspace Link Copier
 
-**Copy Email & Cell Links for Gmail™ and Sheets™** · [Website](https://sgagankumar.github.io/workspace-link-copier/) · [Privacy policy](https://sgagankumar.github.io/workspace-link-copier/privacy.html)
+**Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™** · [Website](https://sgagankumar.github.io/workspace-link-copier/) · [Privacy policy](https://sgagankumar.github.io/workspace-link-copier/privacy.html)
 
 [![GitHub stars](https://img.shields.io/github/stars/sgagankumar/workspace-link-copier?style=social)](https://github.com/sgagankumar/workspace-link-copier/stargazers)
 
 > ⭐ **If this saves you time, please [star the repo](https://github.com/sgagankumar/workspace-link-copier).** It helps others find it.
 
-A browser extension for **Chrome** and **Firefox** (Manifest V3) that adds one Share button, styled like Google's own icon buttons, to Gmail and Google Sheets. One click copies a link that points at one exact thing:
+A browser extension for **Chrome** and **Firefox** (Manifest V3) that adds one Share button, styled like Google's own icon buttons, to Gmail, Google Sheets and Google Docs. One click copies a link that points at one exact thing:
 
 | Where | Button position | What gets copied |
 |---|---|---|
 | Gmail | Top-right header, just left of the **?** (Support) icon | A search link for the RFC 822 `Message-ID` of the **first (oldest) message** in the open thread, e.g. `https://mail.google.com/mail/#search/rfc822msgid%3A%3C…%40mail.gmail.com%3E` |
 | Google Sheets | Top-right, just left of the version-history (clock) icon | A link to the file, the current tab and the selected cell or range, e.g. `https://docs.google.com/spreadsheets/d/<id>/edit?gid=123#gid=123&range=C30:G30` |
+| Google Docs | Top-right, just left of the version-history (clock) icon | A link to the document and the document tab you're viewing, e.g. `https://docs.google.com/document/d/<id>/edit?tab=t.k3x9p2` |
 
 A short snackbar at the bottom-left confirms the copy or says what went wrong.
 
@@ -56,6 +57,7 @@ This writes `dist/chrome/` and `dist/firefox/` (unpacked) plus a zip of each, re
   | Anyone with the link | 🟢 green, "… · Anyone with the link can open it" |
 
   The access level is read from Google's own Share button when you click. The extension never changes sharing.
+- **Docs:** click the Share icon next to the clock icon. In a document with several tabs, the link opens the tab you're on. The confirmation shows who can open the document, with the same colours as Sheets.
 - Keyboard: Tab to the button and press Enter or Space.
 
 ## Limitations
@@ -64,7 +66,8 @@ This writes `dist/chrome/` and `dist/firefox/` (unpacked) plus a zip of each, re
 - The Gmail link deliberately leaves out `/u/N/`, so it opens in the recipient's default signed-in account.
 - Gmail picks the oldest message *rendered on the page*. Gmail sometimes doesn't render every message of a long thread; the oldest one it shows is used.
 - Sheets **named ranges** aren't supported: the link points at the tab without a range, and the toast says so.
-- The Sheets sharing hint reads English labels. In other languages, or if Google changes the wording, you get the standard dark toast, never a wrong colour.
+- Docs links point to the document tab, not to a heading or the cursor position. Docs draws text on a canvas, so the cursor can't be read reliably.
+- The Sheets/Docs sharing hint reads English labels. In other languages, or if Google changes the wording, you get the standard dark toast, never a wrong colour.
 - The extension finds its place in Google's UI with CSS selectors. Google changes its UI from time to time, so selectors may need updating. If the neighbouring icon can't be found, the button floats in the top-right corner and a `[WLC]` warning is logged in the console.
 
 ## How it works
@@ -80,7 +83,8 @@ This writes `dist/chrome/` and `dist/firefox/` (unpacked) plus a zip of each, re
 manifest.json
 src/common.js        shared helpers on window.__WLC (button, tooltip, toast, clipboard, observer, anchors)
 src/gmail.js         Gmail logic
-src/sheets.js        Sheets logic
+src/sheets.js        Sheets logic (cell/range links)
+src/docs.js          Docs logic (document/tab links)
 styles/content.css   all wlc- styles
 icons/               icon.svg (source) and the PNG sizes
 docs/                project website (GitHub Pages) incl. the hosted privacy policy

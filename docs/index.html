@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Workspace Link Copier</title>
-  <meta name="description" content="Copy Email & Cell Links for Gmail™ and Sheets™ in one click. A free extension for Chrome and Firefox with no permissions; nothing leaves your browser.">
+  <meta name="description" content="Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™ in one click. A free extension for Chrome and Firefox with no permissions; nothing leaves your browser.">
   <meta name="theme-color" content="#1a73e8">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/icon-128.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Workspace Link Copier">
-  <meta property="og:description" content="Copy Email & Cell Links for Gmail™ and Sheets™ in one click.">
+  <meta property="og:description" content="Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™ in one click.">
   <meta property="og:url" content="https://sgagankumar.github.io/workspace-link-copier/">
   <meta property="og:image" content="https://sgagankumar.github.io/workspace-link-copier/assets/social-preview.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -36,7 +36,7 @@
     <div class="wrap">
       <img class="hero-icon" src="assets/icon.svg" alt="" width="88" height="88">
       <h1>Share the exact email or cell in one click</h1>
-      <p class="lede">Workspace Link Copier adds a Share button to Gmail™ and Google Sheets™. One click copies a link to exactly what you're looking at, and the link works for your colleagues too.</p>
+      <p class="lede">Workspace Link Copier adds a Share button to Gmail™, Google Sheets™ and Google Docs™. One click copies a link to exactly what you're looking at, and the link works for your colleagues too.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://github.com/sgagankumar/workspace-link-copier/archive/refs/heads/main.zip">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zm14-11h-4V3H9v6H5l7 7 7-7z"/></svg>
@@ -166,6 +166,37 @@
             <div class="hdr"></div><div></div><div></div><div></div><div></div><div></div>
           </div>
           <div class="mock-snackbar" role="status" hidden>Link to C3:E3 copied</div>
+          <span class="mock-hint">Click the Share icon</span>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <h3>Docs: link to the document or tab</h3>
+          <p>Click Share, just left of the version-history icon. In a document with several tabs, the link opens on the tab you're reading.</p>
+          <ul>
+            <li>Follows you as you switch document tabs.</li>
+            <li>Uses the same colour-coded confirmation as Sheets, so you know who can open the document.</li>
+            <li>Drops tracking extras like <code>usp=sharing</code> for a clean link.</li>
+          </ul>
+          <div class="link-sample"><span>Copied link</span>https://docs.google.com/document/d/1AbC…/edit?tab=t.k3x9p2</div>
+        </div>
+        <div class="mock" data-demo>
+          <div class="mock-bar">
+            <div class="mock-title"><i></i><i></i></div>
+            <button class="demo-share" type="button" aria-label="Demo: copy link to this document">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+              <span class="mock-tooltip">Copy link to this document</span>
+            </button>
+            <span class="mock-dot"></span>
+            <span class="mock-dot"></span>
+            <span class="mock-chip"></span>
+          </div>
+          <div class="mock-docbody" aria-hidden="true">
+            <div><div class="mock-tab"></div><div class="mock-tab on"></div><div class="mock-tab"></div></div>
+            <div><div class="mock-line head"></div><div class="mock-line w90"></div><div class="mock-line w75"></div><div class="mock-line w90"></div><div class="mock-line w60"></div></div>
+          </div>
+          <div class="mock-snackbar" role="status" hidden>Link to this tab copied</div>
           <span class="mock-hint">Click the Share icon</span>
         </div>
       </div>

@@ -34,6 +34,7 @@ PAGES = [
     ("tests/site/spreadsheets/d/ALIGN/edit/", 15000),                 # Sheets: alignment in a flex bar
     ("tests/site/spreadsheets/d/INLINE/edit/", 15000),                # Sheets: insertion must not move Google's icons
     ("tests/site/spreadsheets/d/ACCESS/edit/", 15000),                # Sheets: sharing-level toast colours
+    ("tests/site/document/d/DOC1-aB_c/edit/?tab=t.k3x9p2", 15000),    # Docs: tab links, sharing toast
 ]
 
 

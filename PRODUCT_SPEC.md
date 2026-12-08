@@ -1,7 +1,7 @@
 # Workspace Link Copier — Product & Build Specification
 
 > **Store name:** Workspace Link Copier
-> **Store subtitle:** Copy Email & Cell Links for Gmail™ and Sheets™
+> **Store subtitle:** Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™
 > **Type:** Chrome extension, Manifest V3, plain JavaScript, no build step, no dependencies
 > **Status of research:** Every Gmail and Sheets technique in this document was verified by hand in the browser console on 2026‑11‑18. Use these techniques exactly; do not substitute alternatives.
 
@@ -24,6 +24,7 @@ Sharing a pointer to *one exact thing* inside Google Workspace is slow and unrel
 |---|---|---|
 | **Gmail** | Top‑right header, immediately left of the **"?" Support** icon | Search link for the RFC 822 Message‑ID of the **first (oldest) message** in the open thread |
 | **Google Sheets** | Top‑right toolbar, immediately left of the **version‑history / "Last edit"** (clock) icon | Link to the current file, current tab (gid) and current selected cell or range |
+| **Google Docs** (added v1.2) | Same place as Sheets: immediately left of the **version‑history** (clock) icon | Link to the current document and the document tab being viewed (`?tab=t.…`) |
 
 - One button per surface, using **only the Material "Share" icon** (Section 6).
 - A Google‑style snackbar toast confirms "Link copied" or shows a short error.
@@ -32,7 +33,7 @@ Sharing a pointer to *one exact thing* inside Google Workspace is slow and unrel
 ### Out of scope (do NOT build)
 
 - Changing file sharing permissions, OAuth, Drive API, Gmail API
-- Google Docs, Google Slides (future, Section 12)
+- Google Slides (future, Section 12)
 - Toolbar popup UI, options page, context menus, keyboard shortcuts
 - Per‑message buttons in Gmail (we deliberately use the first message only)
 - Any remote code, CDN fonts, external network requests
@@ -164,6 +165,17 @@ A link to a sheet nobody else can open is useless. We can't (and won't) change s
 - All four states were checked by hand on real sheets (2026-12-09). The exact specific-people label text is not recorded; if Google changes any wording, the worst case is the standard toast.
 - Colour is never the only cue: the suffix states the access level. Red and amber toasts use `aria-live="assertive"`.
 - No action button and no change in duration: colour and text only (product decision).
+- Implemented once in `W.editors` (`src/common.js`) and used by both Sheets and Docs.
+
+### 5.6 Google Docs (added v1.2)
+Docs uses the same editor frame as Sheets, so placement (§5.4) and the sharing-level toast (§5.5) are reused unchanged through `W.editors`. Only the link differs.
+- Matches `https://docs.google.com/document/*`; the button shows only on `/document/d/<id>/edit` (not on the Docs home page or published `/d/e/…` copies).
+- File id: `location.pathname.match(/\/d\/([^/]+)/)?.[1]`.
+- Document tab: `new URLSearchParams(location.search).get('tab')`, accepted only if it matches `/^t\.[A-Za-z0-9_-]+$/`. Docs keeps `?tab=` in sync as you switch tabs. Read at click time.
+- Link: `https://docs.google.com/document/d/${fileId}/edit` + (`?tab=${tab}` when present). All other query params (e.g. `usp=sharing`) and the hash are dropped.
+- Toast: "Link to this tab copied" when the tab isn't the first tab `t.0`; otherwise "Link to document copied". The sharing-level suffix and tint from §5.5 are added in both cases.
+- Tooltip: "Copy link to this document".
+- Not in v1.2: links to a heading or the cursor position. Docs renders text on a canvas, so the cursor can't be read reliably, and the URL's `#heading=` goes stale after scrolling.
 
 ## 6. Visual design — must look native to Google
 
@@ -246,7 +258,7 @@ workspace-link-copier/
   "name": "Workspace Link Copier",
   "short_name": "Link Copier",
   "version": "1.0.0",
-  "description": "Copy Email & Cell Links for Gmail™ and Sheets™ in one click.",
+  "description": "Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™ in one click.",
   "minimum_chrome_version": "111",
   "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
   "content_scripts": [
@@ -260,6 +272,13 @@ workspace-link-copier/
     {
       "matches": ["https://docs.google.com/spreadsheets/*"],
       "js": ["src/common.js", "src/sheets.js"],
+      "css": ["styles/content.css"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://docs.google.com/document/*"],
+      "js": ["src/common.js", "src/docs.js"],
       "css": ["styles/content.css"],
       "run_at": "document_idle",
       "world": "MAIN"
@@ -280,7 +299,7 @@ workspace-link-copier/
 | Gmail: fetch non‑200, `MSG_NOT_FOUND`, or regex miss within 2 MB | Error toast; drop cache entry |
 | Sheets: Name Box missing/empty | Copy file+gid link without range; toast "Copied sheet link" |
 | Sheets: named range | Copy without range; toast as in 5.3 |
-| Sheets: Share button missing or label unrecognised | Standard toast, no access suffix; unrecognised label → one-time `[WLC]` warning |
+| Sheets/Docs: Share button missing or label unrecognised | Standard toast, no access suffix; unrecognised label → one-time `[WLC]` warning |
 | Clipboard write fails | Fallback copy; if that fails, toast "Couldn't copy to clipboard" and `console.info` the link |
 | Anchor icon not found | Floating fallback button + console warning |
 
@@ -305,6 +324,13 @@ workspace-link-copier/
 14. Button sits left of the version‑history icon, same size/colour, tooltip "Copy link to this cell".
 14a. Private sheet → red toast "… · Only you can open it". Anyone-with-link sheet → green toast. Organisation-shared sheet → standard dark toast. Sheet shared with specific people → amber toast. Change sharing, close the dialog, click again → the colour follows without a reload.
 
+**Docs**
+14b. Button sits left of the version‑history icon, same size/colour as its neighbours, tooltip "Copy link to this document".
+14c. Single-tab document → link `…/document/d/<id>/edit?tab=t.0` (or without `?tab` if the URL has none), toast "Link to document copied …". Opens the document.
+14d. Multi-tab document, second tab open → link ends `?tab=t.<id>`, toast "Link to this tab copied …", and the link opens on that tab. Switch tab → the next copy follows.
+14e. Same sharing-level colours and wording as 14a.
+14f. Docs home page (`/document/u/0/`) → no button.
+
 **General**
 15. Keyboard: Tab to the button, Enter/Space copies.
 16. Reloading the page or navigating never creates duplicate buttons.
@@ -312,14 +338,13 @@ workspace-link-copier/
 ## 11. Privacy, permissions, store listing
 
 - No data leaves the browser; the only network request is a same‑origin fetch to `mail.google.com` that Gmail itself serves for "Show original".
-- No permissions requested; content scripts only on `mail.google.com` and `docs.google.com/spreadsheets`.
+- No permissions requested; content scripts only on `mail.google.com`, `docs.google.com/spreadsheets` and `docs.google.com/document`.
 - PRIVACY.md: state the above in plain language.
 - Store listing text must include: "Workspace Link Copier is not affiliated with or endorsed by Google. Gmail and Google Sheets are trademarks of Google LLC."
 - Never start the name with "Google" or "Gmail"; product names only after "for".
 
 ## 12. Future (not v1)
 
-- Docs: copy link to the current document tab (`?tab=t.xxxx` from URL).
 - Slides: copy link to the current slide (`#slide=id.xxx` from URL).
 - Optional: domain‑wide sharing via Drive API (needs OAuth; deliberately deferred).
 

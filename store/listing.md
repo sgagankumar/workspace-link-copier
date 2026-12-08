@@ -18,7 +18,7 @@ Both contain only `manifest.json`, `src/`, `styles/` and `icons/`. Bump `version
 | Field | Value |
 |---|---|
 | Name (from manifest) | Workspace Link Copier |
-| Summary (from manifest, ≤ 132 chars) | Copy Email & Cell Links for Gmail™ and Sheets™ in one click. |
+| Summary (from manifest, ≤ 132 chars) | Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™ in one click. |
 | Category | Productivity → Workflow & Planning |
 | Language | English |
 | Store icon (128×128) | `../icons/icon128.png` |
@@ -35,7 +35,7 @@ Both contain only `manifest.json`, `src/`, `styles/` and `icons/`. Bump `version
 ```
 Share a link to one exact email or one exact cell in a single click.
 
-Workspace Link Copier adds a Share button to the top-right of Gmail™ and Google Sheets™. It looks and behaves like Google's own icon buttons, and a short message confirms every copy.
+Workspace Link Copier adds a Share button to the top-right of Gmail™, Google Sheets™ and Google Docs™. It looks and behaves like Google's own icon buttons, and a short message confirms every copy.
 
 GMAIL: LINK TO THE EMAIL
 The link in your address bar only works for you. Workspace Link Copier copies a link that finds the conversation in anyone's mailbox if they received it, using the email's unique Message-ID.
@@ -49,6 +49,10 @@ Skip right-click → View more cell actions → Get link to this cell.
 • Opens the right file and tab with your selection highlighted
 • Same link format as Sheets' own "Get link to this cell"
 • Shows who can open the sheet: red if only you, amber if only specific people, green if anyone with the link, so you notice before sending a link nobody else can open
+
+GOOGLE DOCS: LINK TO THE DOCUMENT OR TAB
+• Copies a link to the document, opening on the tab you're viewing in multi-tab documents
+• Same colour-coded confirmation showing who can open the document
 
 PRIVATE BY DESIGN
 • No permissions requested
@@ -68,7 +72,7 @@ Workspace Link Copier is not affiliated with or endorsed by Google. Gmail and Go
 | Field | Value |
 |---|---|
 | Single purpose | Adds a button to Gmail and Google Sheets that copies a shareable link to the open email or the selected cell or range. |
-| Permission justification: host access (content scripts on `mail.google.com` and `docs.google.com/spreadsheets`) | The extension injects its button only on these pages. On Gmail it reads the open email's "Show original" page from mail.google.com (same origin, the user's own session) to find the email's Message-ID, which the copied link is built from. On Sheets it reads the file address and the selected cell from the page. |
+| Permission justification: host access (content scripts on `mail.google.com`, `docs.google.com/spreadsheets` and `docs.google.com/document`) | The extension injects its button only on these pages. On Gmail it reads the open email's "Show original" page from mail.google.com (same origin, the user's own session) to find the email's Message-ID, which the copied link is built from. On Sheets and Docs it reads the file address, the selected cell (Sheets) and the sharing level shown on Google's Share button from the page. |
 | Remote code | No, I am not using remote code. All JavaScript is in the package. |
 | Data usage | Collects none of the listed data types. |
 | Certifications | Check all three: not sold to third parties; not used for unrelated purposes; not used for creditworthiness or lending. |
@@ -90,7 +94,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/. Choose **On this 
 | Minimum Firefox (set by the build) | 128.0 (first version with `"world": "MAIN"` content scripts) |
 | Compatibility | Firefox for desktop only. Gmail and Sheets on Android use a different UI. |
 | Name | Workspace Link Copier |
-| Summary (≤ 250 chars) | Copy Email & Cell Links for Gmail™ and Sheets™ in one click. A Share button copies a link to the exact email or cell you're looking at. No permissions; nothing leaves your browser. |
+| Summary (≤ 250 chars) | Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™ in one click. A Share button copies a link to the exact email, cell or document you're looking at. No permissions; nothing leaves your browser. |
 | Description | Same text as the Chrome description above |
 | Categories | Productivity (primary) |
 | Tags | gmail, google sheets, link, share, productivity |
@@ -109,7 +113,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/. Choose **On this 
 
 ```
 No build step, no minification, no remote code. Content scripts run in the MAIN world on
-mail.google.com and docs.google.com/spreadsheets so they can read Gmail's page variable
+mail.google.com and docs.google.com (Sheets, Docs) so they can read Gmail's page variable
 GLOBALS[9] (the "ik" session key). On Gmail the only network request is a same-origin fetch of
 the open email's "Show original" page (mail.google.com/mail/?ik=…&view=om&permmsgid=…) to read
 its Message-ID header. Nothing is stored or transmitted elsewhere.

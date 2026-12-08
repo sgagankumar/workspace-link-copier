@@ -527,6 +527,158 @@
     return schedule;
   }
 
+  /* ------------------------------------------------------------------ Google editors (Sheets, Docs) */
+
+  /*
+   * Sheets and Docs share the same editor chrome: title bar, version-history (clock) button and
+   * Share button. Everything here is used by sheets.js and docs.js; Gmail ignores it.
+   */
+
+  /** File id from /<app>/d/<id>/…, or null. "/d/e/…" is a published (read-only) copy. */
+  function editorFileId() {
+    const id = location.pathname.match(/\/d\/([^/]+)/)?.[1];
+    return id && id !== 'e' ? id : null;
+  }
+
+  const isEditorPage = () => !!editorFileId() && /\/d\/[^/]+\/edit/.test(location.pathname);
+
+  /*
+   * Sharing level, read from the aria-label of Google's own Share button at click time.
+   * Verified labels in Sheets (2026-12-08):
+   *   "Share. Private only to me. "
+   *   "Share. Anyone with the link. Anyone who has the link can access. No sign-in required."
+   *   "Share. Organisation Name. Anyone in this group with the link can open"   (organisation)
+   * Specific-people: confirmed working by hand (2026-12-09), exact label not recorded.
+   * Anything unrecognised is 'unknown' and gets the standard toast, so a wrong guess never
+   * shows a wrong colour. Order matters: the first matching pattern wins.
+   */
+  const ACCESS_PATTERNS = [
+    ['private', /\bprivate\b|only to me|to only me/i],
+    ['public', /anyone with the link|no sign-in required|anyone on the internet|public on the web/i],
+    ['org', /anyone (?:at|in|from|within) .+? (?:with|who has) the link|organi[sz]ation|\bdomain\b/i],
+    ['people', /shared with|specific people|\bpeople\b|restricted/i],
+  ];
+
+  /*
+   * Organisation name inside an org label, tried in order:
+   * 1. Name as the leading sentence (verified 2026-12-08):
+   *      "Organisation Name. Anyone in this group with the link can open"
+   *    Greedy up to the last ". " before the access sentence, so "Acme Pvt. Ltd. Anyone…" keeps "Acme Pvt. Ltd".
+   * 2. Name inline (unverified): "Anyone at Acme with the link…"
+   */
+  const ORG_NAME_RES = [
+    /^(.+)\.\s+anyone (?:at|in|from|within) (?:this|the|your) (?:group|organi[sz]ation|domain|company)\b/i,
+    /anyone (?:at|in|from|within) (.+?) (?:with|who has) the link/i,
+  ];
+  const GENERIC_ORG_RE = /^(?:your|the|this) (?:organi[sz]ation|domain|group|company)$/i;
+  const ORG_NAME_MAX = 40;
+
+  /** "Acme" from an org label, or null if absent or generic. Shown via textContent only. */
+  function orgNameFrom(label) {
+    for (const re of ORG_NAME_RES) {
+      const name = (re.exec(label)?.[1] || '').trim();
+      if (name && !GENERIC_ORG_RE.test(name)) {
+        return name.length > ORG_NAME_MAX ? `${name.slice(0, ORG_NAME_MAX - 1).trimEnd()}…` : name;
+      }
+    }
+    return null;
+  }
+
+  function shareButtonLabel() {
+    const button =
+      queryVisible('[aria-label^="Share."]') || document.querySelector('#docs-titlebar-share-client-button');
+    return button ? (button.getAttribute('aria-label') || '').replace(/^Share\.\s*/, '').trim() : '';
+  }
+
+  /** { level: 'private'|'people'|'org'|'public'|'unknown', orgName: string|null } */
+  function readAccess() {
+    const label = shareButtonLabel();
+    if (!label) return { level: 'unknown', orgName: null };
+    for (const [level, pattern] of ACCESS_PATTERNS) {
+      if (pattern.test(label)) {
+        const orgName = level === 'org' ? orgNameFrom(label) : null;
+        logger.debug('Sharing label', JSON.stringify(label), '→', level, orgName ?? '');
+        if (level === 'org' && !orgName) {
+          logger.warnOnce(`org:${label}`, 'Organisation name not found in sharing label (please report it):', JSON.stringify(label));
+        }
+        return { level, orgName };
+      }
+    }
+    logger.warnOnce(`access:${label}`, 'Unrecognised sharing label (please report it):', JSON.stringify(label));
+    return { level: 'unknown', orgName: null };
+  }
+
+  /** Tone and suffix for each level. `org` keeps the standard colour but names the organisation. */
+  function accessToast({ level, orgName }) {
+    switch (level) {
+      case 'private':
+        return { tone: 'danger', note: 'Only you can open it' };
+      case 'people':
+        return { tone: 'warning', note: "Only people it's shared with can open it" };
+      case 'public':
+        return { tone: 'success', note: 'Anyone with the link can open it' };
+      case 'org':
+        return {
+          tone: undefined,
+          note: orgName
+            ? `Anyone at ${orgName} with the link can open it`
+            : 'Anyone in your organisation with the link can open it',
+        };
+      default:
+        return null; // unknown: standard toast, no suffix
+    }
+  }
+
+  /** Success toast tinted and suffixed with who can open the file (PRODUCT_SPEC.md §5.5). */
+  function showCopiedToast(message) {
+    const access = accessToast(readAccess());
+    if (access) showToast(`${message} · ${access.note}`, { tone: access.tone });
+    else showToast(message);
+  }
+
+  const REVISIONS_RE = /version history|last edit/i;
+  const editorTopBar = () =>
+    document.querySelector('#docs-titlebar-container') || document.querySelector('#docs-chrome') || document;
+
+  /** Version-history button, else the Share button (PRODUCT_SPEC.md §5.4). */
+  function findEditorAnchor() {
+    return findAnchor([
+      '#docs-revisions-appbarbutton',
+      () =>
+        queryVisible(
+          '[aria-label], [data-tooltip]',
+          (el) =>
+            REVISIONS_RE.test(el.getAttribute('aria-label') || '') ||
+            REVISIONS_RE.test(el.getAttribute('data-tooltip') || ''),
+          editorTopBar()
+        ),
+      '#docs-titlebar-share-client-button',
+      () => queryVisible('[aria-label^="Share"]', null, editorTopBar()),
+    ]);
+  }
+
+  /** Adds the Share button to a Sheets/Docs editor page and keeps it placed across SPA changes. */
+  function mountEditorButton({ surface, tooltip, onActivate }) {
+    const button = createShareButton({ tooltip, onActivate });
+    const ensurePlaced = createPlacer({ button, surface, findAnchor: findEditorAnchor });
+    observe(() => {
+      if (!isEditorPage()) {
+        if (button.el.isConnected) removeButton(button);
+        return;
+      }
+      ensurePlaced();
+    });
+    return button;
+  }
+
+  const editors = Object.freeze({
+    fileId: editorFileId,
+    isEditorPage,
+    readAccess,
+    showCopiedToast,
+    mountButton: mountEditorButton,
+  });
+
   /* ------------------------------------------------------------------ export */
 
   Object.defineProperty(window, '__WLC', {
@@ -545,6 +697,7 @@
       showToast,
       copyText,
       observe,
+      editors,
     }),
     writable: false,
     enumerable: false,

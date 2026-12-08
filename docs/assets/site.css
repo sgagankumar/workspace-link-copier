@@ -711,6 +711,25 @@ h3 {
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
+.mock-docbody {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 22px;
+  padding: 22px 22px 90px;
+}
+
+.mock-tab {
+  height: 22px;
+  border-radius: 11px;
+  background: var(--surface-2);
+  margin-bottom: 10px;
+}
+
+.mock-tab.on {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
 .mock-namebox {
   display: flex;
   align-items: center;
