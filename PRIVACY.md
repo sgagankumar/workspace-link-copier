@@ -1,6 +1,6 @@
 # Privacy Policy — Workspace Link Copier
 
-_Last updated: 19 November 2026_
+_Last updated: 13 December 2026_
 
 Workspace Link Copier runs entirely inside your browser.
 
@@ -24,12 +24,16 @@ The extension requests **no browser permissions**: no tabs, storage, cookies, hi
 
 When you click the button, the extension writes the link to your clipboard. It never reads your clipboard.
 
+**Changes**
+
+If this policy changes, the new version will be published here and at https://sgagankumar.github.io/workspace-link-copier/privacy.html with a new date. The full history is in this file's commit history on GitHub.
+
 **Contact**
 
-Questions or concerns: open an issue at https://github.com/sgagankumar/workspace-link-copier/issues.
+Questions or concerns: email sgagankumardev@gmail.com or open an issue at https://github.com/sgagankumar/workspace-link-copier/issues.
 
 Developer: Gagan Kumar · https://sgagankumar.dev
 
 ---
 
-Workspace Link Copier is not affiliated with or endorsed by Google. Gmail and Google Sheets are trademarks of Google LLC.
+Workspace Link Copier is not affiliated with or endorsed by Google. Gmail, Google Sheets and Google Docs are trademarks of Google LLC.

@@ -25,13 +25,13 @@ A short snackbar at the bottom-left confirms the copy or says what went wrong.
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose this folder (the one containing `manifest.json`).
-4. Reload any Gmail or Sheets tabs that were already open.
+4. Reload any Gmail, Sheets or Docs tabs that were already open.
 
 ### Firefox, version 128+
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on…** and choose `manifest.json` in this folder (or in `dist/firefox/` after a build).
-3. Reload any Gmail or Sheets tabs that were already open.
+3. Reload any Gmail, Sheets or Docs tabs that were already open.
 4. If the button doesn't appear, click the Extensions (puzzle piece) icon in the toolbar and allow Workspace Link Copier on that site.
 
 Firefox removes temporary add-ons when it restarts. A permanent install needs the add-on signed through [addons.mozilla.org](https://addons.mozilla.org/developers/); see [store/listing.md](store/listing.md).
@@ -93,7 +93,8 @@ tests/run.py                   mock Gmail/Sheets pages run in headless Chrome: p
 scripts/build.py               builds dist/ packages + zips for Chrome and Firefox (Python 3, no dependencies)
 scripts/make-icons.ps1         dev-only: renders the extension PNG icons (PowerShell + System.Drawing)
 scripts/make-store-assets.ps1  dev-only: renders store/ images and the site's social preview (headless Chrome)
-PRIVACY.md
+scripts/fit-screenshots.ps1    dev-only: fits raw screenshots to 1280x800 for the store (see store/SCREENSHOTS.md)
+PRIVACY.md · CHANGELOG.md · LICENSE (MIT)
 ```
 
 To regenerate the images (Windows):
@@ -109,6 +110,12 @@ Debug logging: set `const DEBUG = true` in `src/common.js`.
 
 No data leaves your browser. See [PRIVACY.md](PRIVACY.md).
 
+## License
+
+[MIT](LICENSE). Release notes are in [CHANGELOG.md](CHANGELOG.md).
+
+
+
 ## Support the project
 
 Workspace Link Copier is free and open source. If you find it useful, please **[⭐ star it on GitHub](https://github.com/sgagankumar/workspace-link-copier)**. A star helps other people discover it and tells me it's worth keeping up with Google's UI changes. Bug reports and ideas are welcome in [Issues](https://github.com/sgagankumar/workspace-link-copier/issues).
@@ -119,6 +126,6 @@ Made by **Gagan Kumar** · [sgagankumar.dev](https://sgagankumar.dev) · [GitHub
 
 ---
 
-Workspace Link Copier is not affiliated with or endorsed by Google. Gmail and Google Sheets are trademarks of Google LLC.
+Workspace Link Copier is not affiliated with or endorsed by Google. Gmail, Google Sheets and Google Docs are trademarks of Google LLC.
 
 The Share icon is from Google's Material Icons, licensed under the Apache License 2.0.

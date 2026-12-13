@@ -11,3 +11,7 @@ Thumbs.db
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Raw store screenshots (may show private data until reviewed); copy final picks into store/
+raw/
+store/screenshots-raw-fitted/

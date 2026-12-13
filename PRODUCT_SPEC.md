@@ -340,7 +340,7 @@ workspace-link-copier/
 - No data leaves the browser; the only network request is a same‑origin fetch to `mail.google.com` that Gmail itself serves for "Show original".
 - No permissions requested; content scripts only on `mail.google.com`, `docs.google.com/spreadsheets` and `docs.google.com/document`.
 - PRIVACY.md: state the above in plain language.
-- Store listing text must include: "Workspace Link Copier is not affiliated with or endorsed by Google. Gmail and Google Sheets are trademarks of Google LLC."
+- Store listing text must include: "Workspace Link Copier is not affiliated with or endorsed by Google. Gmail, Google Sheets and Google Docs are trademarks of Google LLC."
 - Never start the name with "Google" or "Gmail"; product names only after "for".
 
 ## 12. Future (not v1)

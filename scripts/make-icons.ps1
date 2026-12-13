@@ -85,8 +85,8 @@ foreach ($size in $Sizes) {
 
     # Same geometry as icon.svg: 128-unit canvas, glyph at translate(28 28) scale(3).
     # The 128px icon is shown in the Chrome Web Store and on chrome://extensions, where Google's
-    # guidelines ask for transparent padding around the artwork: draw it 112px wide, centred.
-    $artwork = if ($size -ge 128) { $size * 112.0 / 128.0 } else { [double]$size }
+    # guidelines ask for 96x96 artwork with 16px of transparent padding on each side.
+    $artwork = if ($size -ge 128) { $size * 96.0 / 128.0 } else { [double]$size }
     $inset = ($size - $artwork) / 2
     $g.TranslateTransform($inset, $inset)
     $g.ScaleTransform($artwork / 128.0, $artwork / 128.0)

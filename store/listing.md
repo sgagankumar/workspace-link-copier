@@ -27,8 +27,9 @@ Both contain only `manifest.json`, `src/`, `styles/` and `icons/`. Bump `version
 | Marquee promo tile (1400×560, optional) | `promo-marquee-1400x560.png` |
 | Homepage URL | https://sgagankumar.github.io/workspace-link-copier/ |
 | Support URL | https://github.com/sgagankumar/workspace-link-copier/issues |
+| Contact email (developer account, must be verified) | sgagankumardev@gmail.com |
 
-**Tip:** real screenshots from your own Gmail and Sheets (1280×800, with private content blurred) convert better than illustrations. Consider replacing screenshots 1 and 2 with them.
+**Tip:** real screenshots (1280×800, from a test account with no private data) convert better than illustrations. See `SCREENSHOTS.md` for the shot list and `scripts/fit-screenshots.ps1` to size them.
 
 ### Description
 
@@ -64,14 +65,14 @@ GOOD TO KNOW
 • Gmail links work for people who received the first email of the thread.
 • Named ranges in Sheets aren't supported; you get a link to the tab instead.
 
-Workspace Link Copier is not affiliated with or endorsed by Google. Gmail and Google Sheets are trademarks of Google LLC.
+Workspace Link Copier is not affiliated with or endorsed by Google. Gmail, Google Sheets and Google Docs are trademarks of Google LLC.
 ```
 
 ## Privacy practices tab
 
 | Field | Value |
 |---|---|
-| Single purpose | Adds a button to Gmail and Google Sheets that copies a shareable link to the open email or the selected cell or range. |
+| Single purpose | Adds one button to Gmail, Google Sheets and Google Docs that copies a shareable link to the open email, the selected cell or range, or the open document. |
 | Permission justification: host access (content scripts on `mail.google.com`, `docs.google.com/spreadsheets` and `docs.google.com/document`) | The extension injects its button only on these pages. On Gmail it reads the open email's "Show original" page from mail.google.com (same origin, the user's own session) to find the email's Message-ID, which the copied link is built from. On Sheets and Docs it reads the file address, the selected cell (Sheets) and the sharing level shown on Google's Share button from the page. |
 | Remote code | No, I am not using remote code. All JavaScript is in the package. |
 | Data usage | Collects none of the listed data types. |
@@ -100,7 +101,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/. Choose **On this 
 | Tags | gmail, google sheets, link, share, productivity |
 | Homepage | https://sgagankumar.github.io/workspace-link-copier/ |
 | Support site | https://github.com/sgagankumar/workspace-link-copier/issues |
-| License | Pick the license you add to the repo (AMO asks for one) |
+| License | MIT License (see `LICENSE`) |
 | Privacy policy | Paste the text of `PRIVACY.md`, or link https://sgagankumar.github.io/workspace-link-copier/privacy.html |
 | Icon | `../icons/icon128.png` (AMO also accepts 64×64) |
 | Screenshots | `screenshot-1-gmail.png`, `screenshot-2-sheets.png`, `screenshot-3-privacy.png` |
