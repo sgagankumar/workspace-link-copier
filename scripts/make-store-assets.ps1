@@ -10,6 +10,8 @@
 #>
 param([string[]]$Only = @('*'))
 $ErrorActionPreference = 'Stop'
+# With -File, "-Only 'a','b'" arrives as one string "a,b": split it.
+$Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 
 $root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root 'store\src'

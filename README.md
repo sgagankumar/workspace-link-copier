@@ -68,7 +68,7 @@ This writes `dist/chrome/` and `dist/firefox/` (unpacked) plus a zip of each, re
 - Sheets **named ranges** aren't supported: the link points at the tab without a range, and the toast says so.
 - Docs links point to the document tab, not to a heading or the cursor position. Docs draws text on a canvas, so the cursor can't be read reliably.
 - The Sheets/Docs sharing hint reads English labels. In other languages, or if Google changes the wording, you get the standard dark toast, never a wrong colour.
-- The extension finds its place in Google's UI with CSS selectors. Google changes its UI from time to time, so selectors may need updating. If the neighbouring icon can't be found, the button floats in the top-right corner and a `[WLC]` warning is logged in the console.
+- The extension finds its place in Google's UI with CSS selectors. Google changes its UI from time to time, so selectors may need updating. If the neighbouring icon can't be found, the button floats in the top-right corner (in Gmail after 15 s, so slow mailboxes have time to load) and moves into place if the icon appears later. Set `DEBUG = true` in `src/common.js` to see why in the console.
 
 ## How it works
 

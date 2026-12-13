@@ -143,7 +143,7 @@ Insert immediately **before** the version‑history / "Last edit" (clock) contro
 3. Immediately left of the Share button: `#docs-titlebar-share-client-button`, or element whose `aria-label` starts with `Share`
 4. Floating fallback as in Gmail
 
-Walk up single‑child wrappers as in 4.7 before inserting. Selectors in Google apps change; the fallback chain and console warnings are mandatory.
+Walk up single‑child wrappers as in 4.7 before inserting. Selectors in Google apps change; the fallback chain is mandatory. Floating is silent, as in 4.7: a `[WLC]` debug log only, never a console warning, because Chrome lists an extension's console warnings as errors on chrome://extensions.
 
 ### 5.5 Sharing-level hint on the toast (added v1.1)
 A link to a sheet nobody else can open is useless. We can't (and won't) change sharing, but at click time we read the sheet's access level from Google's own Share button and tint the success toast.
@@ -229,7 +229,7 @@ No text label, no other icons anywhere in the UI.
 3. **SPA navigation:** Gmail and Sheets never reload. Use one `MutationObserver` on `document.body` (`childList: true, subtree: true`) throttled with `requestAnimationFrame` + 250 ms debounce, plus `hashchange` and `popstate` listeners. Injection must be **idempotent** (check `#wlc-btn` exists and is still connected).
 4. **Clipboard:** call `navigator.clipboard.writeText(link)` inside the click handler. Fallback: temporary off‑screen `<textarea>` + `document.execCommand('copy')`.
 5. **No globals leakage:** wrap each script in an IIFE; expose shared helpers only on `window.__WLC` (frozen object).
-6. **Logging:** `console.debug('[WLC]', …)` behind `const DEBUG = false`; warnings (selector not found) always log with `[WLC]` prefix.
+6. **Logging:** `console.debug('[WLC]', …)` behind `const DEBUG = false`. A header icon not being found (floating fallback) is expected on slow loads and logs at debug level only. Console warnings, always with the `[WLC]` prefix, are kept for real failures (e.g. Message-ID not resolved, unrecognised sharing label), since Chrome shows them as extension errors.
 
 ## 8. Project structure
 

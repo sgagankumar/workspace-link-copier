@@ -22,14 +22,14 @@ Both contain only `manifest.json`, `src/`, `styles/` and `icons/`. Bump `version
 | Category | Productivity → Workflow & Planning |
 | Language | English |
 | Store icon (128×128) | `../icons/icon128.png` |
-| Screenshots (1280×800) | `screenshot-1-gmail.png`, `screenshot-2-sheets.png`, `screenshot-3-privacy.png` |
+| Screenshots (1280×800), upload in this order | `shot-1-gmail.png`, `shot-2-sheets.png`, `shot-3-sharing.png`, `shot-4-docs.png`, `screenshot-3-privacy.png` |
 | Small promo tile (440×280) | `promo-small-440x280.png` |
 | Marquee promo tile (1400×560, optional) | `promo-marquee-1400x560.png` |
 | Homepage URL | https://sgagankumar.github.io/workspace-link-copier/ |
 | Support URL | https://github.com/sgagankumar/workspace-link-copier/issues |
 | Contact email (developer account, must be verified) | sgagankumardev@gmail.com |
 
-**Tip:** real screenshots (1280×800, from a test account with no private data) convert better than illustrations. See `SCREENSHOTS.md` for the shot list and `scripts/fit-screenshots.ps1` to size them.
+**Screenshots:** `shot-*.png` are built from real captures (`store/src/shots/`) by `scripts/make-store-assets.ps1 -Only 'shot-*'`; see `SCREENSHOTS.md`. The older `screenshot-1-gmail.png` and `screenshot-2-sheets.png` illustrations are no longer used in the listing.
 
 ### Description
 
@@ -104,7 +104,7 @@ Submit at https://addons.mozilla.org/developers/addon/submit/. Choose **On this 
 | License | MIT License (see `LICENSE`) |
 | Privacy policy | Paste the text of `PRIVACY.md`, or link https://sgagankumar.github.io/workspace-link-copier/privacy.html |
 | Icon | `../icons/icon128.png` (AMO also accepts 64×64) |
-| Screenshots | `screenshot-1-gmail.png`, `screenshot-2-sheets.png`, `screenshot-3-privacy.png` |
+| Screenshots | `shot-1-gmail.png`, `shot-2-sheets.png`, `shot-3-sharing.png`, `shot-4-docs.png`, `screenshot-3-privacy.png` |
 
 **Data collection** is declared in the manifest as `"data_collection_permissions": { "required": ["none"] }`, which AMO requires for new add-ons. AMO will show "This add-on doesn't collect data."
 

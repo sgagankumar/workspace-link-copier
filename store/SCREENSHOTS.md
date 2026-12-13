@@ -2,7 +2,23 @@
 
 The store accepts **1 to 5** screenshots, **1280×800** (or 640×400), **PNG without transparency or JPEG**. The first one is the most important: it is the big image on the listing page.
 
-`store/screenshot-*.png` are rendered illustrations (from `store/src/`). Real screenshots of the extension at work usually convert better. Capture the ones below and, if you like, keep `screenshot-3-privacy.png` as the last slot.
+## Current set (done 2026-12-13)
+
+Upload in this order: `shot-1-gmail.png`, `shot-2-sheets.png`, `shot-3-sharing.png`, `shot-4-docs.png`, `screenshot-3-privacy.png`.
+
+`shot-*.png` place real captures (kept in `store/src/shots/`, test account, made-up content) in captioned cards. The templates are `store/src/shot-*.html`. The toasts are cut straight out of the captures, so every pixel of UI is real. To recapture, replace the files in `store/src/shots/` (same names; if a toast moves, update the crop's `background-position` in the template) and run:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\make-store-assets.ps1 -Only 'shot-*'
+```
+
+`screenshot-1-gmail.png` and `screenshot-2-sheets.png` are the older illustrations and are no longer in the listing.
+
+The rest of this page is the original shot list.
+
+---
+
+Real screenshots of the extension at work usually convert better than illustrations. Capture the ones below and, if you like, keep `screenshot-3-privacy.png` as the last slot.
 
 ## Before you capture: use a clean test account
 
@@ -41,4 +57,4 @@ Output goes to `store/screenshots-raw-fitted/`. That folder and `raw/` are git-i
 |---|---|---|
 | Store icon 128×128 (96×96 artwork, 16px transparent padding) | `icons/icon128.png` | ready |
 | Small promo tile 440×280 | `store/promo-small-440x280.png` | ready |
-| Marquee promo tile 1400×560 (optional) | `store/promo-marquee-1400x560.png` | ready, but its subtitle says "For Gmail™ and Google Sheets™" (no Docs); edit `store/src/promo-marquee.html` and rerun `scripts/make-store-assets.ps1` if you want Docs in it |
+| Marquee promo tile 1400×560 (optional) | `store/promo-marquee-1400x560.png` | ready (includes Docs) |
