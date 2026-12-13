@@ -2,6 +2,11 @@
 
 All notable changes to Workspace Link Copier. Versions match `version` in `manifest.json`; bump it before every store upload.
 
+## 1.2.1 — 2026-12-13
+
+### Fixed
+- **Gmail:** big mailboxes (or many signed-in accounts) could take longer than 5 s to load, so the button floated at the top of the page and Chrome listed a "could not find the header icon" error for the extension. The button now waits until Gmail has drawn its top bar, then gives the Support icon 15 s to appear. If it still doesn't, the button floats silently and moves into place as soon as the icon shows up.
+
 ## 1.2.0 — 2026-12-09
 
 ### Added

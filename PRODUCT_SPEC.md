@@ -110,7 +110,7 @@ Insert the button immediately **before** the Support ("?") control in the top he
 4. Any element in `header` whose `aria-label` or `data-tooltip` matches `/support|help/i`
 
 Then walk up from the found element while `parentElement.children.length === 1` to reach the flex item that is a sibling of the other header icons, and insert before that item.
-**Fallback:** if nothing is found ~5 s after Gmail has drawn its `<header>` (the countdown doesn't start during Gmail's loading screen or while the tab is hidden; if no header ever appears, give up waiting after 30 s), render the button `position: fixed` in the top‑right header area (class `wlc-floating`) so the feature still works. Log a `[WLC]` warning.
+**Fallback:** if nothing is found 15 s after Gmail has drawn its `<header>` (the countdown doesn't start during Gmail's loading screen or while the tab is hidden; if no header ever appears, give up waiting after 30 s), render the button `position: fixed` in the top‑right header area (class `wlc-floating`) so the feature still works. This is silent: no console warning (only a debug log), because big mailboxes routinely load this slowly. If the anchor appears later, the button moves into place.
 
 ### 4.8 Gmail button states
 - Always visible in the header.
@@ -301,7 +301,7 @@ workspace-link-copier/
 | Sheets: named range | Copy without range; toast as in 5.3 |
 | Sheets/Docs: Share button missing or label unrecognised | Standard toast, no access suffix; unrecognised label → one-time `[WLC]` warning |
 | Clipboard write fails | Fallback copy; if that fails, toast "Couldn't copy to clipboard" and `console.info` the link |
-| Anchor icon not found | Floating fallback button + console warning |
+| Anchor icon not found | Floating fallback button after 15 s (silent; moves into place if the icon appears later) |
 
 ## 10. Acceptance tests (manual, load unpacked via chrome://extensions → Developer mode)
 

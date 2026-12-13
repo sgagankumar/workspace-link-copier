@@ -3,7 +3,12 @@
   from the HTML templates in store/src, using headless Chrome (or Edge).
 
   Usage:  powershell -ExecutionPolicy Bypass -File scripts\make-store-assets.ps1
+          powershell -ExecutionPolicy Bypass -File scripts\make-store-assets.ps1 -Only 'shot-*'
+
+  -Only renders just the outputs whose file name matches one of the wildcards.
+  shot-*.png are the store screenshots built from real captures in store/src/shots/.
 #>
+param([string[]]$Only = @('*'))
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
@@ -23,6 +28,10 @@ $profileDir = Join-Path ([IO.Path]::GetTempPath()) 'wlc-store-render'
 
 # template[#variant], output file, width, height, transparent background?
 $jobs = @(
+  @('shot-1-gmail.html',         'shot-1-gmail.png',            1280, 800, $false),
+  @('shot-2-sheets.html',        'shot-2-sheets.png',           1280, 800, $false),
+  @('shot-3-sharing.html',       'shot-3-sharing.png',          1280, 800, $false),
+  @('shot-4-docs.html',          'shot-4-docs.png',             1280, 800, $false),
   @('screenshot-1-gmail.html',   'screenshot-1-gmail.png',      1280, 800, $false),
   @('screenshot-2-sheets.html',  'screenshot-2-sheets.png',     1280, 800, $false),
   @('screenshot-3-privacy.html', 'screenshot-3-privacy.png',    1280, 800, $false),
@@ -36,6 +45,7 @@ $jobs = @(
 
 foreach ($job in $jobs) {
   $template, $file, $w, $h, $transparent = $job
+  if (-not ($Only | Where-Object { $file -like $_ })) { continue }
   $page, $hash = $template -split '#', 2
   $url = ([Uri](Join-Path $src $page)).AbsoluteUri + $(if ($hash) { "#$hash" } else { '' })
   $target = Join-Path $out $file
@@ -59,5 +69,6 @@ foreach ($job in $jobs) {
 }
 
 # The website uses the social preview as its Open Graph image.
+if (-not ($Only | Where-Object { 'social-preview-1280x640.png' -like $_ })) { return }
 Copy-Item (Join-Path $out 'social-preview-1280x640.png') (Join-Path $root 'docs\assets\social-preview.png') -Force
 Write-Output 'Copied social preview to docs\assets\social-preview.png'

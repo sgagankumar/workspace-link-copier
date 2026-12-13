@@ -6,12 +6,10 @@
   (async () => {
     await __load(['/src/common.js', '/src/gmail.js']);
     const floating = () => !!document.querySelector('#wlc-btn.wlc-floating');
-    const warned = () => __warns.some((w) => w.includes('[WLC]') && w.includes('floating'));
 
-    // Gmail's loading screen can stay up well past 5 s (many accounts, background tab).
-    await __sleep(7000);
+    // Gmail's loading screen can stay up for a long time (big mailbox, many accounts, background tab).
+    await __sleep(20000);
     __expect('no floating while Gmail is loading', floating(), false);
-    __expect('no warning while Gmail is loading', warned(), false);
 
     // The header renders, but without a Support icon: the countdown starts now.
     document.getElementById('loading').remove();
@@ -26,13 +24,13 @@
     main.textContent = 'inbox';
     document.body.appendChild(main);
 
-    await __sleep(3000);
-    __expect('not floating 3 s after the header renders', floating(), false);
-    await __sleep(3000);
+    await __sleep(10000);
+    __expect('not floating 10 s after the header renders', floating(), false);
+    await __sleep(6000);
     const btn = document.getElementById('wlc-btn');
-    __expect('floating fallback 5 s after the header renders', btn && floating() && getComputedStyle(btn).position, 'fixed');
+    __expect('floating fallback 15 s after the header renders', btn && floating() && getComputedStyle(btn).position, 'fixed');
     __expect('disabled in inbox', btn && btn.getAttribute('aria-disabled'), 'true');
-    __expect('warning logged', warned(), true);
+    __expect('floating is silent (no warning)', __warns.length, 0);
 
     // The Support icon shows up late: the button moves into the header.
     const wrap = document.createElement('div');

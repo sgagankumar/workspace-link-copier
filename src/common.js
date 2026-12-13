@@ -21,7 +21,7 @@
   const TOOLTIP_DELAY_MS = 500;
   const TOAST_MS = 4000;
   const TOAST_FADE_MS = 150;
-  const FLOATING_AFTER_MS = 5000;
+  const FLOATING_AFTER_MS = 15000;
   const FLOATING_GIVE_UP_MS = 30000;
   const OBSERVER_DELAY_MS = 250;
 
@@ -442,7 +442,8 @@
 
   /**
    * Returns an idempotent `ensure()` that keeps the button placed before the anchor's flex item,
-   * or floating in the top-right corner if no anchor is found once the page has settled.
+   * or floating in the top-right corner if no anchor is found once the page has settled. Floating
+   * is silent (debug log only); the button moves into place if the anchor appears later.
    *
    * `isReady()` says the app has drawn its header. The floating countdown starts only then, so a
    * slow load (a loading screen, a background tab) never floats the button or logs a warning. If
@@ -496,10 +497,8 @@
         if (!btn.isConnected || !btn.classList.contains('wlc-floating')) {
           btn.classList.add('wlc-floating');
           document.body.appendChild(btn);
-          logger.warnOnce(
-            `${surface}-anchor`,
-            `${surface}: could not find the header icon to sit next to; showing a floating button instead.`
-          );
+          // Expected on very slow loads, so not a warning (it would show up as an extension error).
+          logger.debug(`${surface}: header icon not found yet; showing a floating button.`);
         }
         return true;
       }
