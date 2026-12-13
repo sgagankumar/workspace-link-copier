@@ -22,6 +22,7 @@
   const TOAST_MS = 4000;
   const TOAST_FADE_MS = 150;
   const FLOATING_AFTER_MS = 5000;
+  const FLOATING_GIVE_UP_MS = 30000;
   const OBSERVER_DELAY_MS = 250;
 
   /* ------------------------------------------------------------------ logger */
@@ -442,12 +443,27 @@
   /**
    * Returns an idempotent `ensure()` that keeps the button placed before the anchor's flex item,
    * or floating in the top-right corner if no anchor is found once the page has settled.
+   *
+   * `isReady()` says the app has drawn its header. The floating countdown starts only then, so a
+   * slow load (a loading screen, a background tab) never floats the button or logs a warning. If
+   * the app never reports ready, the button floats after FLOATING_GIVE_UP_MS anyway.
    */
-  function createPlacer({ button, findAnchor: locate, surface }) {
+  function createPlacer({ button, findAnchor: locate, surface, isReady = () => true }) {
     const btn = button.el;
     const startedAt = performance.now();
+    let readyAt = 0;
 
-    return function ensure() {
+    const shouldFloat = () => {
+      const now = performance.now();
+      if (!readyAt && document.visibilityState !== 'hidden' && isReady()) {
+        readyAt = now;
+        // Re-check once the countdown ends, even if the page goes quiet.
+        setTimeout(ensure, FLOATING_AFTER_MS + 100);
+      }
+      return readyAt ? now - readyAt >= FLOATING_AFTER_MS : now - startedAt >= FLOATING_GIVE_UP_MS;
+    };
+
+    function ensure() {
       for (const stale of document.querySelectorAll(`#${BUTTON_ID}, .wlc-btn`)) {
         if (stale !== btn) stale.remove();
       }
@@ -476,7 +492,7 @@
       // Anchor not found this time, but the button is still sitting in Google's header: leave it.
       if (btn.isConnected && !btn.classList.contains('wlc-floating')) return true;
 
-      if (performance.now() - startedAt >= FLOATING_AFTER_MS) {
+      if (shouldFloat()) {
         if (!btn.isConnected || !btn.classList.contains('wlc-floating')) {
           btn.classList.add('wlc-floating');
           document.body.appendChild(btn);
@@ -488,7 +504,9 @@
         return true;
       }
       return false;
-    };
+    }
+
+    return ensure;
   }
 
   function removeButton(button) {
@@ -522,7 +540,7 @@
     window.addEventListener('hashchange', schedule);
     window.addEventListener('popstate', schedule);
     // Make sure the floating fallback gets a chance to run even if the page goes quiet.
-    for (const ms of [1000, 3000, FLOATING_AFTER_MS + 100]) setTimeout(schedule, ms);
+    for (const ms of [1000, 3000, FLOATING_AFTER_MS + 100, FLOATING_GIVE_UP_MS + 100]) setTimeout(schedule, ms);
     run();
     return schedule;
   }

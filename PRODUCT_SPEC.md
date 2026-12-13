@@ -110,7 +110,7 @@ Insert the button immediately **before** the Support ("?") control in the top he
 4. Any element in `header` whose `aria-label` or `data-tooltip` matches `/support|help/i`
 
 Then walk up from the found element while `parentElement.children.length === 1` to reach the flex item that is a sibling of the other header icons, and insert before that item.
-**Fallback:** if nothing is found after the page has settled (~5 s), render the button `position: fixed` in the top‑right header area (class `wlc-floating`) so the feature still works. Log a `[WLC]` warning.
+**Fallback:** if nothing is found ~5 s after Gmail has drawn its `<header>` (the countdown doesn't start during Gmail's loading screen or while the tab is hidden; if no header ever appears, give up waiting after 30 s), render the button `position: fixed` in the top‑right header area (class `wlc-floating`) so the feature still works. Log a `[WLC]` warning.
 
 ### 4.8 Gmail button states
 - Always visible in the header.

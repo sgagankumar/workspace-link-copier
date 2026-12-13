@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # path under the server root (+ query/hash), extra virtual time in ms
 PAGES = [
     ("tests/site/mail/u/1/", 15000),                                  # Gmail: thread, fetch, cache, states
-    ("tests/site/mail/u/0/", 15000),                                  # Gmail: floating fallback
+    ("tests/site/mail/u/0/", 25000),                                  # Gmail: slow load, floating fallback
     ("tests/site/spreadsheets/d/1AbC_dEf-123/edit/?gid=0#gid=5", 15000),  # Sheets: links, ranges, gid
     ("tests/site/spreadsheets/d/ALIGN/edit/", 15000),                 # Sheets: alignment in a flex bar
     ("tests/site/spreadsheets/d/INLINE/edit/", 15000),                # Sheets: insertion must not move Google's icons

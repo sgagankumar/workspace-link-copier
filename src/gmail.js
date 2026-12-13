@@ -216,6 +216,8 @@
   const ensurePlaced = W.createPlacer({
     button,
     surface: 'Gmail',
+    // Gmail shows a loading screen first (longer with many signed-in accounts); wait for its header.
+    isReady: () => !!W.queryVisible('header'),
     findAnchor: () =>
       W.findAnchor([
         'header [aria-label="Support"]',
