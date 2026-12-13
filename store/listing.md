@@ -34,13 +34,13 @@ Both contain only `manifest.json`, `src/`, `styles/` and `icons/`. Bump `version
 ### Description
 
 ```
-Share a link to one exact email or one exact cell in a single click.
+Share a link to one exact email, cell or document in a single click.
 
 Workspace Link Copier adds a Share button to the top-right of Gmail™, Google Sheets™ and Google Docs™. It looks and behaves like Google's own icon buttons, and a short message confirms every copy.
 
 GMAIL: LINK TO THE EMAIL
 The link in your address bar only works for you. Workspace Link Copier copies a link that finds the conversation in anyone's mailbox if they received it, using the email's unique Message-ID.
-• Uses the first email in the thread, so everyone on the thread can open it
+• Uses the first email in the thread, so everyone who received that email can open it
 • Opens in the recipient's default account (no /u/0/ in the link)
 • Ready the moment you open a thread, so the copy is instant
 

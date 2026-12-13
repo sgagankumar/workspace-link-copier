@@ -42,7 +42,7 @@ If you have to drop one, drop #2 (#1 already shows Gmail).
 
 ## Fit them to 1280×800
 
-Screenshots rarely come out at exactly 1280×800. This fits each one (scaled down only, centred, padded) and saves a 24-bit PNG without transparency:
+Google's listing guide asks for full-bleed screenshots (square corners, no padding), so only pad as a last resort. Prefer cropping your capture to 16:10 (e.g. 1600×1000) so it scales with no padding, or use the captioned layout in `store/src/shot-*.html`. Screenshots rarely come out at exactly 1280×800. This fits each one (scaled down only, centred, padded) and saves a 24-bit PNG without transparency:
 
 ```
 powershell -ExecutionPolicy Bypass -File scripts\fit-screenshots.ps1 raw\shot-*.png
