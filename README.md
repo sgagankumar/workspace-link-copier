@@ -2,7 +2,7 @@
 
 # Workspace Link Copier
 
-**Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™** · [Website](https://sgagankumar.github.io/workspace-link-copier/) · [Privacy policy](https://sgagankumar.github.io/workspace-link-copier/privacy.html)
+**Copy Email, Cell & Doc Links for Gmail™, Sheets™ and Docs™** · [**Add to Chrome**](https://chromewebstore.google.com/detail/workspace-link-copier/ohnbnkncdnbglehnfdpehplbkalhigod) · [Website](https://sgagankumar.github.io/workspace-link-copier/) · [Privacy policy](https://sgagankumar.github.io/workspace-link-copier/privacy.html)
 
 [![GitHub stars](https://img.shields.io/github/stars/sgagankumar/workspace-link-copier?style=social)](https://github.com/sgagankumar/workspace-link-copier/stargazers)
 
@@ -21,6 +21,10 @@ A short snackbar at the bottom-left confirms the copy or says what went wrong.
 ## Install
 
 ### Chrome (and Edge, Brave, other Chromium browsers), version 111+
+
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/workspace-link-copier/ohnbnkncdnbglehnfdpehplbkalhigod)**: click **Add to Chrome**, then reload any Gmail, Sheets or Docs tabs that were already open. The store version updates itself.
+
+To run the source instead (for development):
 
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode** (top right).
