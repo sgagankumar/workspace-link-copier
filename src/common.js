@@ -344,6 +344,34 @@
     return legacyCopy(text);
   }
 
+  const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
+
+  /**
+   * Copies a link as rich text: text/html is <a href="link">label</a> (pastes as a titled link in
+   * Gmail, Docs, Slack…) and text/plain is the bare link. The HTML is only a string in a Blob, never
+   * parsed into this page. Without a label, or if the browser refuses the rich write, copies the
+   * bare link instead. Resolves to true on success.
+   */
+  async function copyLink(link, label) {
+    const text = String(label || '').replace(/\s+/g, ' ').trim();
+    if (text && typeof ClipboardItem === 'function' && navigator.clipboard && navigator.clipboard.write) {
+      try {
+        const html = `<a href="${escapeHtml(link)}">${escapeHtml(text)}</a>`;
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            'text/plain': new Blob([link], { type: 'text/plain' }),
+            'text/html': new Blob([html], { type: 'text/html' }),
+          }),
+        ]);
+        return true;
+      } catch (err) {
+        logger.debug('Rich clipboard write failed, copying the plain link', err);
+      }
+    }
+    return copyText(link);
+  }
+
   /* ------------------------------------------------------------------ button */
 
   function createIcon() {
@@ -559,6 +587,16 @@
 
   const isEditorPage = () => !!editorFileId() && /\/d\/[^/]+\/edit/.test(location.pathname);
 
+  /**
+   * File name, for the copied link's text. The title box (input.docs-title-input, verified in
+   * Sheets 2026-12-14) holds it; else the page title minus its last " - Google Sheets" part.
+   */
+  function editorFileTitle() {
+    const value = (document.querySelector('.docs-title-input')?.value || '').trim();
+    if (value) return value;
+    return document.title.replace(/\s+-\s+[^-]*$/, '').trim();
+  }
+
   /*
    * Sharing level, read from the aria-label of Google's own Share button at click time.
    * Verified labels in Sheets (2026-12-08):
@@ -690,6 +728,7 @@
 
   const editors = Object.freeze({
     fileId: editorFileId,
+    fileTitle: editorFileTitle,
     isEditorPage,
     readAccess,
     showCopiedToast,
@@ -713,6 +752,7 @@
       hideTooltip,
       showToast,
       copyText,
+      copyLink,
       observe,
       editors,
     }),

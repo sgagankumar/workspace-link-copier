@@ -32,6 +32,14 @@
     return { kind: 'named', range: null };
   }
 
+  /** Link text: "File > Tab" (active tab name verified 2026-12-14), or just the file name. */
+  function linkText() {
+    const title = W.editors.fileTitle();
+    if (!title) return '';
+    const tab = (document.querySelector('.docs-sheet-active-tab .docs-sheet-tab-name')?.textContent || '').trim();
+    return tab ? `${title} > ${tab}` : title;
+  }
+
   function buildLink(fileId, gid, range) {
     let link = `https://docs.google.com/spreadsheets/d/${fileId}/edit?gid=${gid}#gid=${gid}`;
     if (range) link += `&range=${encodeURIComponent(range).replace(/%3A/gi, ':')}`;
@@ -45,7 +53,7 @@
     const selection = readSelection();
     const link = buildLink(fileId, getGid(), selection.range);
 
-    if (!(await W.copyText(link))) {
+    if (!(await W.copyLink(link, linkText()))) {
       W.showToast(MSG_CLIPBOARD);
       W.logger.info('Link (copy it manually):', link);
       return;

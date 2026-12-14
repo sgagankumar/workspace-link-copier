@@ -177,6 +177,22 @@ Docs uses the same editor frame as Sheets, so placement (§5.4) and the sharing-
 - Tooltip: "Copy link to this document".
 - Not in v1.2: links to a heading or the cursor position. Docs renders text on a canvas, so the cursor can't be read reliably, and the URL's `#heading=` goes stale after scrolling.
 
+### 5.7 Titled links: rich clipboard (added v1.3)
+Every copy puts two formats on the clipboard in one `navigator.clipboard.write([new ClipboardItem(…)])` call:
+- `text/plain`: the bare link, exactly as in §4.5, §5.3 and §5.6. Plain-text targets (address bar, code editors, terminals) get what they always got.
+- `text/html`: `<a href="LINK">TEXT</a>`, so Gmail, Docs, Slack, Notion and similar paste a link titled with the item's name. Both values are HTML-escaped (`& < > " '`); whitespace in TEXT is collapsed. The HTML is a string in a `Blob` only, never parsed into the page (Trusted Types, §7.1).
+
+Link text, read at click time (selectors verified 2026-12-14 in real Gmail, Sheets and Docs):
+
+| App | TEXT | Source |
+|---|---|---|
+| Gmail | Email subject, e.g. `Project Update Meeting – Next Week` | `textContent` of the open thread's `h2[data-legacy-thread-id]` (the §4.1 element) |
+| Sheets | `File > Tab`, e.g. `VStrom SX 250 > Fuel Tracker V2` | File: `input.docs-title-input` value, else `document.title` minus its last ` - Google Sheets` part. Tab: `.docs-sheet-active-tab .docs-sheet-tab-name` text (the tab element's own text has a stray count digit in front) |
+| Docs | `Document > Tab` when the document has 2+ tabs, else just `Document` | File: as Sheets. Tabs: `.chapter-item-label-and-buttons-container[role="treeitem"]` in the "Document tabs" panel, one per tab; the open tab has `aria-selected="true"`; name from `aria-label` (the text has a stray digit appended) |
+
+- If the title is empty, copy the plain link only. If the tab name can't be found, use the file title alone. Never guess.
+- If `ClipboardItem`/`clipboard.write` is missing or throws (unsupported, or the browser refuses), fall back to §7.4's plain-text copy of the bare link. Toast texts don't change.
+
 ## 6. Visual design — must look native to Google
 
 The button must be indistinguishable in style from Google's own header icon buttons (Material Design 3 "standard icon button").
@@ -227,7 +243,7 @@ No text label, no other icons anywhere in the UI.
    Apply the same rule to Sheets.
 2. **MAIN world:** content scripts use `"world": "MAIN"` (Chrome 111+) so `GLOBALS` is readable. Consequence: `chrome.*` APIs are unavailable in the scripts — none are needed.
 3. **SPA navigation:** Gmail and Sheets never reload. Use one `MutationObserver` on `document.body` (`childList: true, subtree: true`) throttled with `requestAnimationFrame` + 250 ms debounce, plus `hashchange` and `popstate` listeners. Injection must be **idempotent** (check `#wlc-btn` exists and is still connected).
-4. **Clipboard:** call `navigator.clipboard.writeText(link)` inside the click handler. Fallback: temporary off‑screen `<textarea>` + `document.execCommand('copy')`.
+4. **Clipboard:** inside the click handler, write the titled link (§5.7: `text/html` + `text/plain`) with `navigator.clipboard.write`. Fallback: `navigator.clipboard.writeText(link)`, then a temporary off‑screen `<textarea>` + `document.execCommand('copy')`.
 5. **No globals leakage:** wrap each script in an IIFE; expose shared helpers only on `window.__WLC` (frozen object).
 6. **Logging:** `console.debug('[WLC]', …)` behind `const DEBUG = false`. A header icon not being found (floating fallback) is expected on slow loads and logs at debug level only. Console warnings, always with the `[WLC]` prefix, are kept for real failures (e.g. Message-ID not resolved, unrecognised sharing label), since Chrome shows them as extension errors.
 
@@ -300,6 +316,7 @@ workspace-link-copier/
 | Sheets: Name Box missing/empty | Copy file+gid link without range; toast "Copied sheet link" |
 | Sheets: named range | Copy without range; toast as in 5.3 |
 | Sheets/Docs: Share button missing or label unrecognised | Standard toast, no access suffix; unrecognised label → one-time `[WLC]` warning |
+| Rich clipboard write unsupported or refused | Copy the bare link as plain text (§7.4); same toast |
 | Clipboard write fails | Fallback copy; if that fails, toast "Couldn't copy to clipboard" and `console.info` the link |
 | Anchor icon not found | Floating fallback button after 15 s (silent; moves into place if the icon appears later) |
 
@@ -331,13 +348,19 @@ workspace-link-copier/
 14e. Same sharing-level colours and wording as 14a.
 14f. Docs home page (`/document/u/0/`) → no button.
 
+**Titled links (§5.7)**
+14g. Gmail: copy, paste into a Gmail compose window → a link reading the email subject; paste into the address bar → the bare `#search/rfc822msgid…` link.
+14h. Sheets: on a tab named "Q1" of "Budget", copy and paste into a doc → link reading "Budget > Q1"; switch tab → the text follows.
+14i. Docs: multi-tab document, second tab open → "Document > Tab name"; single-tab document → just the document title.
+14j. Paste into a plain-text field (address bar, Notepad) → the bare link only, in all three apps.
+
 **General**
 15. Keyboard: Tab to the button, Enter/Space copies.
 16. Reloading the page or navigating never creates duplicate buttons.
 
 ## 11. Privacy, permissions, store listing
 
-- No data leaves the browser; the only network request is a same‑origin fetch to `mail.google.com` that Gmail itself serves for "Show original".
+- No data leaves the browser; the only network request is a same‑origin fetch to `mail.google.com` that Gmail itself serves for "Show original". The email subject and file/tab names (§5.7) are read from the page only to put on the clipboard on click.
 - No permissions requested; content scripts only on `mail.google.com`, `docs.google.com/spreadsheets` and `docs.google.com/document`.
 - PRIVACY.md: state the above in plain language.
 - Store listing text must include: "Workspace Link Copier is not affiliated with or endorsed by Google. Gmail, Google Sheets and Google Docs are trademarks of Google LLC."

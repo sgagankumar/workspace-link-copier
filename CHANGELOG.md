@@ -2,6 +2,15 @@
 
 All notable changes to Workspace Link Copier. Versions match `version` in `manifest.json`; bump it before every store upload.
 
+## 1.3.0 — 2026-12-14
+
+### Added
+- **Titled links.** Every copy now pastes as a link that reads like what it points to, in apps that accept formatted text (Gmail, Docs, Slack, Notion and others):
+  - Gmail: the email subject.
+  - Sheets: "File > Tab", e.g. "Budget 2026 > Q1".
+  - Docs: the document title, plus "> Tab name" when the document has more than one tab.
+- Plain-text places (address bar, code editors, terminals) still get the bare link. If the browser doesn't support formatted copying, the bare link is copied as before.
+
 ## 1.2.1 — 2026-12-13
 
 ### Fixed

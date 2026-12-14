@@ -26,7 +26,7 @@
 <main class="wrap">
   <article class="prose">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: 13 December 2026</p>
+    <p class="updated">Last updated: 14 December 2026</p>
 
     <p>Workspace Link Copier is a browser extension for Chrome and Firefox that copies links to Gmail™ emails, Google Sheets™ cells and Google Docs™ documents. It runs entirely inside your browser.</p>
 
@@ -39,13 +39,13 @@
 
     <h2>The one network request</h2>
     <p>In Gmail, to find an email's Message-ID, the extension asks <code>mail.google.com</code> for that email's "Show original" page, the same page Gmail shows you under ⋮ → Show original. The request goes from your browser to Gmail using your existing Gmail session, exactly as if you had opened that page yourself. The extension stops reading the page as soon as it finds the <code>Message-ID</code> header, and the content is never stored or sent anywhere else.</p>
-    <p>In Google Sheets and Google Docs the extension makes no network requests at all. It reads the file address, the selected cell (Sheets) and the file's sharing level as shown on Google's Share button from the page.</p>
+    <p>In Google Sheets and Google Docs the extension makes no network requests at all. It reads the file address, the file and tab names, the selected cell (Sheets) and the file's sharing level as shown on Google's Share button from the page.</p>
 
     <h2>Permissions</h2>
     <p>The extension requests <strong>no browser permissions</strong>: no tabs, storage, cookies, history or anything similar. Its only access is to run on <code>https://mail.google.com/*</code>, <code>https://docs.google.com/spreadsheets/*</code> and <code>https://docs.google.com/document/*</code>, to add its button there. Firefox lists this as access to your data on those sites. It does not use OAuth, the Gmail API or the Drive API, and it never changes sharing settings on your files.</p>
 
     <h2>Clipboard</h2>
-    <p>When you click the button, the extension writes the link to your clipboard. It never reads your clipboard.</p>
+    <p>When you click the button, the extension writes the link to your clipboard, titled with the email subject or the file and tab names it read from the page, so it pastes as a named link. It never reads your clipboard.</p>
 
     <h2>Changes</h2>
     <p>If this policy changes, the new version will be published on this page with a new date. The full history is in the <a href="https://github.com/sgagankumar/workspace-link-copier/commits/main/PRIVACY.md">project's GitHub repository</a>.</p>

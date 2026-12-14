@@ -5,6 +5,13 @@
   <div aria-label="Comments" role="button" style="width:40px;height:40px;margin-left:10px"></div>
   <div id="share" role="button" aria-label="Share. Private only to me. " style="width:96px;height:40px"></div>
 </div></div></div>
+<!-- Shapes verified in real Docs (2026-12-14): title box; tab entries with the name in aria-label and a stray digit in their text. -->
+<input class="docs-title-input" aria-label="Rename" value="Project &amp; &quot;Plan&quot;">
+<div id="tabs">
+  <div class="chapter-item-label-and-buttons-container" role="treeitem" aria-selected="false" aria-label="Tab 1">Tab 10</div>
+  <div class="chapter-item-label-and-buttons-container chapter-item-label-and-buttons-container-selected" role="treeitem" aria-selected="true" aria-label="Budget <Q4>">Budget &lt;Q4&gt;0</div>
+  <div class="chapter-item-label-and-buttons-container" role="treeitem" aria-selected="false" aria-label="Notes">Notes0</div>
+</div>
 <div class="kix-appview-editor">document body</div>
 <script src="/tests/harness/runner.js"></script>
 <script>
@@ -23,6 +30,7 @@
     __expect('tab link', __clip.at(-1), BASE + '?tab=t.k3x9p2');
     __expect('tab toast + private warning', __toast(), 'Link to this tab copied · Only you can open it');
     __expect('private tone', __toastEl().dataset.tone, 'danger');
+    __expect('rich copy: "Document > Tab" from the selected tab\'s aria-label (escaped)', __html.at(-1), '<a href="' + BASE + '?tab=t.k3x9p2">Project &amp; &quot;Plan&quot; &gt; Budget &lt;Q4&gt;</a>');
 
     setSearch('?tab=t.0');
     share.setAttribute('aria-label', 'Share. Organisation Name. Anyone in this group with the link can open');
@@ -45,6 +53,23 @@
     setSearch('?tab=t.second&usp=sharing');
     btn.click(); await __sleep(150);
     __expect('other query params dropped', __clip.at(-1), BASE + '?tab=t.second');
+
+    // Single-tab document: title only, no "> Tab 1".
+    const tabs = document.getElementById('tabs');
+    tabs.replaceChildren(tabs.firstElementChild);
+    tabs.firstElementChild.setAttribute('aria-selected', 'true');
+    btn.click(); await __sleep(150);
+    __expect('rich copy: single-tab document is titled with the document only', __html.at(-1), '<a href="' + BASE + '?tab=t.second">Project &amp; &quot;Plan&quot;</a>');
+
+    tabs.remove();
+    btn.click(); await __sleep(150);
+    __expect('rich copy: no tab list (panel closed) falls back to the title', __html.at(-1), '<a href="' + BASE + '?tab=t.second">Project &amp; &quot;Plan&quot;</a>');
+
+    __richFails = true;
+    btn.click(); await __sleep(150);
+    __expect('no rich clipboard: plain link', __clip.at(-1), BASE + '?tab=t.second');
+    __expect('no rich clipboard: no html', __html.at(-1), null);
+    __richFails = false;
 
     btn.dispatchEvent(new MouseEvent('mouseenter')); await __sleep(700);
     __expect('tooltip', document.querySelector('.wlc-tooltip.wlc-visible')?.textContent, 'Copy link to this document');

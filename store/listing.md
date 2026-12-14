@@ -38,6 +38,8 @@ Share a link to one exact email, cell or document in a single click.
 
 Workspace Link Copier adds a Share button to the top-right of Gmail™, Google Sheets™ and Google Docs™. It looks and behaves like Google's own icon buttons, and a short message confirms every copy.
 
+The link pastes with a title: the email subject, "File > Tab" for a sheet, or the document's name. In plain-text places like the address bar you get the bare link.
+
 GMAIL: LINK TO THE EMAIL
 The link in your address bar only works for you. Workspace Link Copier copies a link that finds the conversation in anyone's mailbox if they received it, using the email's unique Message-ID.
 • Uses the first email in the thread, so everyone who received that email can open it
@@ -73,7 +75,7 @@ Workspace Link Copier is not affiliated with or endorsed by Google. Gmail, Googl
 | Field | Value |
 |---|---|
 | Single purpose | Adds one button to Gmail, Google Sheets and Google Docs that copies a shareable link to the open email, the selected cell or range, or the open document. |
-| Permission justification: host access (content scripts on `mail.google.com`, `docs.google.com/spreadsheets` and `docs.google.com/document`) | The extension injects its button only on these pages. On Gmail it reads the open email's "Show original" page from mail.google.com (same origin, the user's own session) to find the email's Message-ID, which the copied link is built from. On Sheets and Docs it reads the file address, the selected cell (Sheets) and the sharing level shown on Google's Share button from the page. |
+| Permission justification: host access (content scripts on `mail.google.com`, `docs.google.com/spreadsheets` and `docs.google.com/document`) | The extension injects its button only on these pages. On Gmail it reads the open email's "Show original" page from mail.google.com (same origin, the user's own session) to find the email's Message-ID, which the copied link is built from. On Sheets and Docs it reads the file address, the file and tab names, the selected cell (Sheets) and the sharing level shown on Google's Share button from the page. The email subject and file/tab names are used only as the copied link's text. |
 | Remote code | No, I am not using remote code. All JavaScript is in the package. |
 | Data usage | Collects none of the listed data types. |
 | Certifications | Check all three: not sold to third parties; not used for unrelated purposes; not used for creditworthiness or lending. |

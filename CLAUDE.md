@@ -13,7 +13,8 @@ A Manifest V3 Chrome extension named Workspace Link Copier ("Copy Email, Cell & 
 Gmail: a Share icon button left of the "?" Support icon. Copies https://mail.google.com/mail/#search/rfc822msgid%3A<encoded Message-ID> for the first (oldest) message in the open thread.
 Sheets: a Share icon button left of the version‑history ("Last edit") icon. Copies https://docs.google.com/spreadsheets/d/<id>/edit?gid=<gid>#gid=<gid>&range=<A1 range> for the current selection.
 Docs: the same button, left of the version‑history icon. Copies https://docs.google.com/document/d/<id>/edit?tab=<tab id> for the open document and tab.
-Sheets and Docs share placement, the sharing-level toast and editor detection via W.editors in src/common.js; keep app-specific logic in sheets.js / docs.js.
+Every copy is a titled link (PRODUCT_SPEC §5.7): text/html <a href=link>email subject | File > Tab | Document (> Tab if 2+ tabs)</a> plus the bare link as text/plain, via W.copyLink; if rich clipboard isn't available it copies the bare link only.
+Sheets and Docs share placement, the sharing-level toast, the file title and editor detection via W.editors in src/common.js; keep app-specific logic in sheets.js / docs.js.
 How (non‑negotiable rules)
 Plain JavaScript, no frameworks, no bundler, no npm runtime dependencies. Must load via "Load unpacked".
 Content scripts run with "world": "MAIN". No permissions, no background worker, no popup.

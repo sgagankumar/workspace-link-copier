@@ -9,7 +9,8 @@
   </div>
 </header>
 <div role="main" id="main">
-  <h2 data-legacy-thread-id="1a1ef9186ac5f665">Subject</h2>
+  <h2 data-legacy-thread-id="1a1ef9186ac5f665">  Project &lt;Q4&gt; &amp; "budget"
+    review </h2>
   <div data-message-id="#msg-f:1882215577553335909" data-legacy-message-id="1a1ef91a96617fff">newer (first in DOM)</div>
   <div data-message-id="#msg-a:r-3495723440329498411" data-legacy-message-id="1a1ef91a96617ffe">oldest</div>
 </div>
@@ -43,11 +44,19 @@
 
     btn.click(); await __sleep(300);
     __expect('click copies rfc822msgid link', __clip.at(-1), EXPECTED_LINK);
+    __expect('rich copy: link titled with the subject (escaped, whitespace collapsed)', __html.at(-1), '<a href="' + EXPECTED_LINK + '">Project &lt;Q4&gt; &amp; &quot;budget&quot; review</a>');
     __expect('success toast', __toast(), 'Link to email copied');
     __expect('cached: no second fetch', __fetched.length, 1);
 
     btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await __sleep(300);
     __expect('Enter key copies', __clip.length, 2);
+
+    __richFails = true;
+    btn.click(); await __sleep(300);
+    __expect('no rich clipboard: plain link copied', __clip.at(-1), EXPECTED_LINK);
+    __expect('no rich clipboard: no html', __html.at(-1), null);
+    __expect('no rich clipboard: success toast', __toast(), 'Link to email copied');
+    __richFails = false;
 
     await __load(['/src/common.js', '/src/gmail.js']); await __sleep(600);
     __expect('no duplicate button after re-injection', document.querySelectorAll('.wlc-btn').length, 1);

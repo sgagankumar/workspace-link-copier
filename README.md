@@ -16,6 +16,8 @@ A browser extension for **Chrome** and **Firefox** (Manifest V3) that adds one S
 | Google Sheets | Top-right, just left of the version-history (clock) icon | A link to the file, the current tab and the selected cell or range, e.g. `https://docs.google.com/spreadsheets/d/<id>/edit?gid=123#gid=123&range=C30:G30` |
 | Google Docs | Top-right, just left of the version-history (clock) icon | A link to the document and the document tab you're viewing, e.g. `https://docs.google.com/document/d/<id>/edit?tab=t.k3x9p2` |
 
+The link pastes **with a title** wherever formatted text is accepted (Gmail, Docs, Slack, Notion…): the email subject, "File > Tab" for Sheets, or the document title (plus "> Tab" in multi-tab documents) for Docs. Plain-text places such as the address bar get the bare link, and so does any browser that doesn't support formatted copying.
+
 A short snackbar at the bottom-left confirms the copy or says what went wrong.
 
 ## Install

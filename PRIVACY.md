@@ -1,6 +1,6 @@
 # Privacy Policy — Workspace Link Copier
 
-_Last updated: 13 December 2026_
+_Last updated: 14 December 2026_
 
 Workspace Link Copier runs entirely inside your browser.
 
@@ -14,7 +14,7 @@ Workspace Link Copier runs entirely inside your browser.
 
 In Gmail, to find an email's Message-ID, the extension asks `mail.google.com` for that email's "Show original" page, the same page Gmail shows you under ⋮ → Show original. The request goes from your browser to Gmail using your existing Gmail session, exactly as if you had opened that page yourself. The extension stops reading the page as soon as it finds the `Message-ID` header, and the content is never stored or sent anywhere else.
 
-In Google Sheets and Google Docs the extension makes no network requests at all. It reads the file address, the selected cell (Sheets) and the file's sharing level as shown on Google's Share button from the page.
+In Google Sheets and Google Docs the extension makes no network requests at all. It reads the file address, the file and tab names, the selected cell (Sheets) and the file's sharing level as shown on Google's Share button from the page.
 
 **Permissions**
 
@@ -22,7 +22,7 @@ The extension requests **no browser permissions**: no tabs, storage, cookies, hi
 
 **Clipboard**
 
-When you click the button, the extension writes the link to your clipboard. It never reads your clipboard.
+When you click the button, the extension writes the link to your clipboard, titled with the email subject or the file and tab names it read from the page, so it pastes as a named link. It never reads your clipboard.
 
 **Changes**
 

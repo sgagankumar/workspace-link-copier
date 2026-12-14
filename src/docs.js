@@ -25,6 +25,21 @@
     return tab && TAB_RE.test(tab) ? tab : null;
   }
 
+  // One entry per document tab in the "Document tabs" panel; aria-label is the tab's name and
+  // aria-selected="true" marks the open tab (verified 2026-12-14). Its text has a stray digit.
+  const TAB_ITEM_SELECTOR = '.chapter-item-label-and-buttons-container[role="treeitem"]';
+
+  /** Link text: "Document > Tab" when the document has several tabs, else just the title. */
+  function linkText() {
+    const title = W.editors.fileTitle();
+    if (!title) return '';
+    const items = [...document.querySelectorAll(TAB_ITEM_SELECTOR)];
+    if (items.length < 2) return title;
+    const current = items.find((el) => el.getAttribute('aria-selected') === 'true');
+    const name = (current?.getAttribute('aria-label') || '').trim();
+    return name ? `${title} > ${name}` : title;
+  }
+
   function buildLink(fileId, tab) {
     const link = `https://docs.google.com/document/d/${fileId}/edit`;
     return tab ? `${link}?tab=${tab}` : link;
@@ -37,7 +52,7 @@
     const tab = getTab();
     const link = buildLink(fileId, tab);
 
-    if (!(await W.copyText(link))) {
+    if (!(await W.copyLink(link, linkText()))) {
       W.showToast(MSG_CLIPBOARD);
       W.logger.info('Link (copy it manually):', link);
       return;

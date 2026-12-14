@@ -36,13 +36,16 @@
     return location.pathname.match(/\/mail\/u\/\d+\//)?.[0] ?? '/mail/';
   }
 
-  /** The visible open conversation, or null (§4.1). The thread id is used only as a cache key. */
+  /**
+   * The visible open conversation, or null (§4.1). The thread id is used only as a cache key.
+   * The same heading's text is the email subject (verified 2026-12-14), used as the link text.
+   */
   function getOpenThread() {
     for (const h2 of document.querySelectorAll('h2[data-legacy-thread-id]')) {
       const threadId = h2.getAttribute('data-legacy-thread-id');
       if (!threadId || !W.isVisible(h2)) continue;
       const root = h2.closest('[role="main"]') || document.querySelector('[role="main"]') || document;
-      return { key: accountPrefix() + threadId, root };
+      return { key: accountPrefix() + threadId, root, subject: (h2.textContent || '').trim() };
     }
     return null;
   }
@@ -197,7 +200,7 @@
         return;
       }
 
-      if (await W.copyText(link)) {
+      if (await W.copyLink(link, thread.subject)) {
         W.showToast(MSG_SUCCESS);
       } else {
         W.showToast(MSG_CLIPBOARD);

@@ -5,6 +5,9 @@
   <div style="width:96px;height:40px"><!-- Share button without a label: link tests expect the standard toast --></div>
 </div></div></div>
 <input id="t-name-box" value="C30:G30">
+<!-- Shapes verified in real Sheets (2026-12-14): title box, and the active tab's text "0Fuel Tracker V2". -->
+<input class="docs-title-input" aria-label="Rename" value="VStrom &amp; Co <budget>">
+<div id="tabs"><div id="tab1" class="goog-inline-block docs-sheet-tab docs-material docs-sheet-active-tab" role="button"><span class="count">0</span><span class="docs-sheet-tab-name">Fuel Tracker V2</span></div><div id="tab2" class="goog-inline-block docs-sheet-tab docs-material" role="button"><span class="count">0</span><span class="docs-sheet-tab-name">Q1 Costs</span></div></div>
 <script>var gid = 'page-global';</script>
 <script src="/tests/harness/runner.js"></script>
 <script>
@@ -30,9 +33,28 @@
       __expect(`name box "${value}" link`, __clip.at(-1), link);
       __expect(`name box "${value}" toast`, __toast(), toast);
     }
+    __expect('rich copy: "File > Tab" link text (escaped)', __html.at(-1), '<a href="' + BASE + '">VStrom &amp; Co &lt;budget&gt; &gt; Fuel Tracker V2</a>');
+
+    // Switch to the second tab, as Sheets does: the active class moves and the hash changes.
+    document.getElementById('tab1').classList.remove('docs-sheet-active-tab');
+    document.getElementById('tab2').classList.add('docs-sheet-active-tab');
     location.hash = '#gid=777'; nb.value = 'B2'; await __sleep(50);
     btn.click(); await __sleep(150);
     __expect('gid follows tab switch (hash wins over ?gid=)', __clip.at(-1), 'https://docs.google.com/spreadsheets/d/1AbC_dEf-123/edit?gid=777#gid=777&range=B2');
+    __expect('rich copy: tab name follows tab switch', __html.at(-1), '<a href="https://docs.google.com/spreadsheets/d/1AbC_dEf-123/edit?gid=777#gid=777&amp;range=B2">VStrom &amp; Co &lt;budget&gt; &gt; Q1 Costs</a>');
+
+    document.querySelector('.docs-title-input').value = '';
+    document.title = 'Fuel - Log - Google Sheets';
+    document.getElementById('tabs').remove();
+    btn.click(); await __sleep(150);
+    __expect('no title box or tab: page title without " - Google Sheets"', __html.at(-1), '<a href="https://docs.google.com/spreadsheets/d/1AbC_dEf-123/edit?gid=777#gid=777&amp;range=B2">Fuel - Log</a>');
+
+    __richFails = true;
+    btn.click(); await __sleep(150);
+    __expect('no rich clipboard: plain link', __clip.at(-1), 'https://docs.google.com/spreadsheets/d/1AbC_dEf-123/edit?gid=777#gid=777&range=B2');
+    __expect('no rich clipboard: no html', __html.at(-1), null);
+    __expect('no rich clipboard: toast unchanged', __toast(), 'Link to B2 copied');
+    __richFails = false;
     btn.dispatchEvent(new MouseEvent('mouseenter')); await __sleep(700);
     __expect('tooltip', document.querySelector('.wlc-tooltip.wlc-visible')?.textContent, 'Copy link to this cell');
     __finish();

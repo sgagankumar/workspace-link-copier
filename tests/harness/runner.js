@@ -16,10 +16,35 @@ window.__expect = (name, actual, expected) => {
 };
 
 // Capture clipboard writes instead of touching the real clipboard.
+// __clip: text/plain of every copy. __html: its text/html, or null for a plain-text-only copy.
+// Set __richFails = true to make the rich write throw (a browser without rich clipboard support).
 window.__clip = [];
+window.__html = [];
+window.__richFails = false;
+// Reading a Blob is async I/O that --virtual-time-budget doesn't wait for; remember string parts.
+const NativeBlob = window.Blob;
+window.Blob = class extends NativeBlob {
+  constructor(parts = [], opts) {
+    super(parts, opts);
+    this.__text = parts.every((p) => typeof p === 'string') ? parts.join('') : null;
+  }
+};
 Object.defineProperty(navigator, 'clipboard', {
   configurable: true,
-  value: { writeText: async (t) => { window.__clip.push(t); } },
+  value: {
+    writeText: async (t) => { window.__clip.push(t); window.__html.push(null); },
+    write: async (items) => {
+      if (window.__richFails) throw new DOMException('Rich clipboard not allowed', 'NotAllowedError');
+      const item = items[0];
+      const read = async (type) => {
+        if (!item.types.includes(type)) return null;
+        const blob = await item.getType(type);
+        return blob.__text ?? blob.text();
+      };
+      window.__clip.push(await read('text/plain'));
+      window.__html.push(await read('text/html'));
+    },
+  },
 });
 
 // Capture [WLC] console warnings.
